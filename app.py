@@ -181,24 +181,24 @@ def render_overview():
     county = data["county"]
 
     # Hero banner — compact
-    st.markdown("""
-    <div style='background: linear-gradient(135deg, #1B2631 0%, #154360 50%, #0E6655 100%);
+    st.markdown(f"""
+    <div style='background: linear-gradient(135deg, var(--color-navy-dark) 0%, var(--color-navy) 50%, var(--color-teal) 100%);
                 padding: 1.2rem 1.8rem; border-radius: 14px; margin-bottom: 1.2rem;
                 display:flex; align-items:center; gap:1rem; flex-wrap:wrap;'>
         <div style='font-size:2.4rem; line-height:1'>🇰🇪</div>
         <div style='flex:1; min-width:200px;'>
-            <h1 style='color:white; font-size:1.6rem; margin:0; font-weight:700;'>Kenya Economic Pulse</h1>
-            <p style='color:#AED6F1; font-size:.85rem; margin:.2rem 0 .5rem;'>
+            <h1 style='color:var(--color-text-inverse); font-size:1.6rem; margin:0; font-weight:700;'>Kenya Economic Pulse</h1>
+            <p style='color:var(--color-blue-light); font-size:.85rem; margin:.2rem 0 .5rem;'>
                 Real-time economic intelligence — World Bank · KNBS · CBK · Machine Learning
             </p>
             <div style='display:flex; gap:.5rem; flex-wrap:wrap;'>
-                <span style='background:rgba(255,255,255,.12); color:white; padding:.25rem .75rem;
+                <span style='background:rgba(255,255,255,.12); color:var(--color-text-inverse); padding:.25rem .75rem;
                              border-radius:20px; font-size:.75rem;'>📊 10 Dashboards</span>
-                <span style='background:rgba(255,255,255,.12); color:white; padding:.25rem .75rem;
+                <span style='background:rgba(255,255,255,.12); color:var(--color-text-inverse); padding:.25rem .75rem;
                              border-radius:20px; font-size:.75rem;'>🤖 7 ML Models</span>
-                <span style='background:rgba(255,255,255,.12); color:white; padding:.25rem .75rem;
+                <span style='background:rgba(255,255,255,.12); color:var(--color-text-inverse); padding:.25rem .75rem;
                              border-radius:20px; font-size:.75rem;'>🗺️ 47 Counties</span>
-                <span style='background:rgba(255,255,255,.12); color:white; padding:.25rem .75rem;
+                <span style='background:rgba(255,255,255,.12); color:var(--color-text-inverse); padding:.25rem .75rem;
                              border-radius:20px; font-size:.75rem;'>💬 NLQ Engine</span>
             </div>
         </div>
@@ -351,9 +351,9 @@ def render_overview():
             st.warning(f"HTML report error: {e}")
     with rpt_col3:
         st.markdown("""
-        <div style='background:#1C2833; padding:.7rem 1rem; border-radius:8px;
-                    border-left:3px solid #3498DB; font-size:.82rem; color:#AAB7B8;'>
-            <b style='color:white'>Report includes:</b> KPI dashboard · Key findings ·
+        <div style='background:var(--color-bg-card); padding:.7rem 1rem; border-radius:8px;
+                    border-left:3px solid var(--color-info); font-size:.82rem; color:var(--color-text-muted);'>
+            <b style='color:var(--color-text-primary)'>Report includes:</b> KPI dashboard · Key findings ·
             County snapshot (top/bottom poverty) · 6 policy recommendations · Data sources
         </div>
         """, unsafe_allow_html=True)
@@ -361,37 +361,37 @@ def render_overview():
     # Stakeholder insights
     st.markdown("---")
     st.markdown("""
-    <div style='background:#1C2833; padding:1.2rem 1.5rem; border-radius:12px;
-                border:1px solid #2C3E50; margin-bottom:1rem;'>
-        <h3 style='color:#3498DB; margin-top:0; font-size:1.1rem;'>💡 Stakeholder Insights & Dashboard Guide</h3>
+    <div style='background:var(--color-bg-card); padding:1.2rem 1.5rem; border-radius:12px;
+                border:1px solid var(--color-border_default); margin-bottom:1rem;'>
+        <h3 style='color:var(--color-info); margin-top:0; font-size:1.1rem;'>💡 Stakeholder Insights & Dashboard Guide</h3>
         <div style='display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin-top:.8rem;'>
-            <div style='background:#0E1117; padding:.7rem 1rem; border-radius:8px; border-left:3px solid #3498DB;'>
-                <b style='color:#3498DB; font-size:.85rem;'>🏛️ Policy Makers & Government</b>
-                <p style='color:#AAB7B8; font-size:.8rem; margin:.3rem 0 0; line-height:1.6;'>
+            <div style='background:var(--color-bg-primary); padding:.7rem 1rem; border-radius:8px; border-left:3px solid var(--color-info);'>
+                <b style='color:var(--color-info); font-size:.85rem;'>🏛️ Policy Makers & Government</b>
+                <p style='color:var(--color-text-muted); font-size:.8rem; margin:.3rem 0 0; line-height:1.6;'>
                     Use <b>Policy Simulator</b> to model interventions (mobile expansion, education spend, FDI).
                     <b>County Inequality Map</b> identifies which counties need emergency support.
                     <b>Anomaly Detection</b> flags economic shocks for early response.
                 </p>
             </div>
-            <div style='background:#0E1117; padding:.7rem 1rem; border-radius:8px; border-left:3px solid #27AE60;'>
-                <b style='color:#27AE60; font-size:.85rem;'>📈 Investors & Financial Analysts</b>
-                <p style='color:#AAB7B8; font-size:.8rem; margin:.3rem 0 0; line-height:1.6;'>
+            <div style='background:var(--color-bg-primary); padding:.7rem 1rem; border-radius:8px; border-left:3px solid var(--color-success);'>
+                <b style='color:var(--color-success); font-size:.85rem;'>📈 Investors & Financial Analysts</b>
+                <p style='color:var(--color-text-muted); font-size:.8rem; margin:.3rem 0 0; line-height:1.6;'>
                     <b>Economic Indicators</b> page shows GDP, inflation, debt trends with 5-year forecasts.
                     <b>Economic Forecaster</b> provides ARIMA + Holt-Winters projections with confidence intervals.
                     <b>Safaricom M-PESA Impact</b> quantifies digital finance market opportunity.
                 </p>
             </div>
-            <div style='background:#0E1117; padding:.7rem 1rem; border-radius:8px; border-left:3px solid #F39C12;'>
-                <b style='color:#F39C12; font-size:.85rem;'>🎓 Researchers & Academics</b>
-                <p style='color:#AAB7B8; font-size:.8rem; margin:.3rem 0 0; line-height:1.6;'>
+            <div style='background:var(--color-bg-primary); padding:.7rem 1rem; border-radius:8px; border-left:3px solid var(--color-warning);'>
+                <b style='color:var(--color-warning); font-size:.85rem;'>🎓 Researchers & Academics</b>
+                <p style='color:var(--color-text-muted); font-size:.8rem; margin:.3rem 0 0; line-height:1.6;'>
                     <b>County Comparison</b> enables side-by-side multi-county research across 6 socioeconomic dimensions.
                     <b>NL Query Engine</b> provides instant data answers. All CSV datasets are freely downloadable
                     from each page.
                 </p>
             </div>
-            <div style='background:#0E1117; padding:.7rem 1rem; border-radius:8px; border-left:3px solid #E74C3C;'>
-                <b style='color:#E74C3C; font-size:.85rem;'>📰 Journalists & Civil Society</b>
-                <p style='color:#AAB7B8; font-size:.8rem; margin:.3rem 0 0; line-height:1.6;'>
+            <div style='background:var(--color-bg-primary); padding:.7rem 1rem; border-radius:8px; border-left:3px solid var(--color-danger);'>
+                <b style='color:var(--color-danger); font-size:.85rem;'>📰 Journalists & Civil Society</b>
+                <p style='color:var(--color-text-muted); font-size:.8rem; margin:.3rem 0 0; line-height:1.6;'>
                     <b>Youth Unemployment</b> page shows the crisis modelling.
                     <b>County Inequality Map</b> exposes the NE Kenya development gap.
                     Download the <b>Executive Summary PDF</b> above for briefing documents.

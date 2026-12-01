@@ -12,7 +12,7 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 import warnings
 
-from utils.chart_config import PLOTLY_CONFIG, dark_layout
+from utils.chart_config import PLOTLY_CONFIG, dark_layout, get_theme_colors
 warnings.filterwarnings("ignore")
 
 
@@ -68,11 +68,14 @@ def _simulate_policy(mobile_pen: float, edu_spend: float,
 
 
 def render(data: dict):
+    theme = st.session_state.get("theme", "dark")
+    colors = get_theme_colors(theme == "dark")
+
     st.markdown("""
-    <div style='background: linear-gradient(135deg, #0B3D0B 0%, #1E8449 50%, #148F77 100%);
+    <div style='background: linear-gradient(135deg, var(--color-success) 0%, var(--color-teal) 100%);
                 padding: .8rem 1.5rem; border-radius: 12px; margin-bottom: 1rem;'>
-        <h2 style='color:white; margin:0; font-size:1.4rem;'>🏛️ Policy Simulator</h2>
-        <p style='color:#A9DFBF; margin:.2rem 0 0; font-size:.85rem;'>
+        <h2 style='color:var(--color-text-inverse); margin:0; font-size:1.4rem;'>🏛️ Policy Simulator</h2>
+        <p style='color:var(--color-green-pale); margin:.2rem 0 0; font-size:.85rem;'>
             Adjust policy levers and instantly see their projected impact on poverty,
             youth unemployment, inequality, GDP, and financial inclusion
         </p>
@@ -172,10 +175,10 @@ def render(data: dict):
             arrow = "📈" if delta > 0 else "📉"
         sign = "+" if delta >= 0 else ""
         col.markdown(f"""
-        <div style='background:#1C2833; padding:1rem; border-radius:10px;
+        <div style='background:var(--color-bg-card); padding:1rem; border-radius:10px;
                     border-top:3px solid {color}; text-align:center;'>
-            <div style='color:#AAB7B8; font-size:.72rem'>{label}</div>
-            <div style='color:white; font-size:.85rem; margin:.2rem 0'>
+            <div style='color:var(--color-text-muted); font-size:.72rem'>{label}</div>
+            <div style='color:var(--color-text-primary); font-size:.85rem; margin:.2rem 0'>
                 Baseline: <b>{base}</b>
             </div>
             <div style='color:{color}; font-size:1.4rem; font-weight:bold'>{proj}</div>
@@ -248,19 +251,19 @@ def render(data: dict):
     people_lifted = int(total_poverty_red / 100 * 56_400_000)
     sign_pl = "+" if people_lifted >= 0 else ""
 
-    color_box = "#1E8449" if total_poverty_red > 0 else "#922B21"
+    color_box = "var(--color-success)" if total_poverty_red > 0 else "var(--color-danger)"
     st.markdown(f"""
     <div style='background:{color_box}; padding:1.5rem 2rem; border-radius:12px; margin-top:1rem;'>
-        <h3 style='color:white; margin:0'>📋 Scenario Summary</h3>
-        <p style='color:#A9DFBF; margin:.8rem 0 0; font-size:1rem; line-height:1.8;'>
+        <h3 style='color:var(--color-text-inverse); margin:0'>📋 Scenario Summary</h3>
+        <p style='color:var(--color-green-pale); margin:.8rem 0 0; font-size:1rem; line-height:1.8;'>
             Under this policy scenario, Kenya's poverty rate would move from
-            <b style='color:white'>{BASELINE['poverty']}% → {projected['poverty']}%</b>
-            — a change of <b style='color:white'>{'+' if total_poverty_red >= 0 else ''}{total_poverty_red:.1f} percentage points</b>,
+            <b style='color:var(--color-text-inverse)'>{BASELINE['poverty']}% → {projected['poverty']}%</b>
+            — a change of <b style='color:var(--color-text-inverse)'>{'+' if total_poverty_red >= 0 else ''}{total_poverty_red:.1f} percentage points</b>,
             potentially {'lifting' if total_poverty_red > 0 else 'affecting'} approximately
-            <b style='color:white'>{sign_pl}{abs(people_lifted):,} people</b>.
+            <b style='color:var(--color-text-inverse)'>{sign_pl}{abs(people_lifted):,} people</b>.
             Youth unemployment would {'fall' if projected['youth_unemployment'] < BASELINE['youth_unemployment'] else 'rise'} to
-            <b style='color:white'>{projected['youth_unemployment']}%</b> and
-            GDP growth would reach <b style='color:white'>{projected['gdp_growth']}%</b>.
+            <b style='color:var(--color-text-inverse)'>{projected['youth_unemployment']}%</b> and
+            GDP growth would reach <b style='color:var(--color-text-inverse)'>{projected['gdp_growth']}%</b>.
         </p>
     </div>
     """, unsafe_allow_html=True)

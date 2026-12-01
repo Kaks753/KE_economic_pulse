@@ -13,7 +13,7 @@ from plotly.subplots import make_subplots
 from utils.ml_models import forecast_indicator, arima_forecast
 import warnings
 
-from utils.chart_config import PLOTLY_CONFIG, dark_layout
+from utils.chart_config import PLOTLY_CONFIG, dark_layout, get_theme_colors
 warnings.filterwarnings("ignore")
 
 
@@ -31,11 +31,14 @@ FORECASTABLE = [
 
 
 def render(data: dict):
+    theme = st.session_state.get("theme", "dark")
+    colors = get_theme_colors(theme == "dark")
+
     st.markdown("""
-    <div style='background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+    <div style='background: linear-gradient(135deg, var(--color-navy-dark) 0%, var(--color-navy) 50%, var(--color-navy-mid) 100%);
                 padding: .8rem 1.5rem; border-radius: 12px; margin-bottom: 1rem;'>
-        <h2 style='color:white; margin:0; font-size:1.4rem;'>🔮 Economic Forecaster</h2>
-        <p style='color:#AED6F1; margin:.2rem 0 0; font-size:.85rem;'>
+        <h2 style='color:var(--color-text-inverse); margin:0; font-size:1.4rem;'>🔮 Economic Forecaster</h2>
+        <p style='color:var(--color-blue-light); margin:.2rem 0 0; font-size:.85rem;'>
             Holt-Winters Exponential Smoothing · ARIMA(2,1,2) · 5–10 Year Projections
         </p>
     </div>
@@ -105,9 +108,9 @@ def render(data: dict):
     ]
     for col, (lbl, val, clr) in zip([c1, c2, c3, c4], cards):
         col.markdown(f"""
-        <div style='background:#1C2833; padding:1rem; border-radius:10px;
+        <div style='background:var(--color-bg-card); padding:1rem; border-radius:10px;
                     border-top:3px solid {clr}; text-align:center;'>
-            <div style='color:#AAB7B8; font-size:.8rem'>{lbl}</div>
+            <div style='color:var(--color-text-muted); font-size:.8rem'>{lbl}</div>
             <div style='color:{clr}; font-size:1.4rem; font-weight:bold'>{val}</div>
         </div>
         """, unsafe_allow_html=True)

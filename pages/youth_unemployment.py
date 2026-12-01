@@ -11,15 +11,18 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 from utils.ml_models import youth_unemployment_model, simulate_scenario
 
-from utils.chart_config import PLOTLY_CONFIG, dark_layout
+from utils.chart_config import PLOTLY_CONFIG, dark_layout, get_theme_colors
 
 
 def render(data: dict):
+    theme = st.session_state.get("theme", "dark")
+    colors = get_theme_colors(theme == "dark")
+
     st.markdown("""
-    <div style='background: linear-gradient(135deg, #6C3483 0%, #4A235A 100%);
+    <div style='background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-purple) 100%);
                 padding: .8rem 1.5rem; border-radius: 12px; margin-bottom: 1rem;'>
-        <h2 style='color:white; margin:0; font-size:1.4rem;'>🎓 Youth Unemployment Forecaster</h2>
-        <p style='color:#D7BDE2; margin:.2rem 0 0; font-size:.85rem;'>
+        <h2 style='color:var(--color-text-inverse); margin:0; font-size:1.4rem;'>🎓 Youth Unemployment Forecaster</h2>
+        <p style='color:var(--color-purple-light); margin:.2rem 0 0; font-size:.85rem;'>
             ML Prediction · 5-Year Forecast · Interactive Scenario Simulator
         </p>
     </div>
@@ -63,27 +66,27 @@ def render(data: dict):
 
     k1, k2, k3, k4 = st.columns(4)
     k1.markdown(f"""
-    <div style='background:#1C2833; padding:1.2rem; border-radius:10px;
+    <div style='background:var(--color-bg-card); padding:1.2rem; border-radius:10px;
                 border-top:3px solid #E74C3C; text-align:center;'>
-        <div style='color:#AAB7B8; font-size:.8rem'>Current (2023)</div>
+        <div style='color:var(--color-text-muted); font-size:.8rem'>Current (2023)</div>
         <div style='color:#E74C3C; font-size:1.6rem; font-weight:bold'>{last_val:.1f}%</div>
     </div>""", unsafe_allow_html=True)
     k2.markdown(f"""
-    <div style='background:#1C2833; padding:1.2rem; border-radius:10px;
+    <div style='background:var(--color-bg-card); padding:1.2rem; border-radius:10px;
                 border-top:3px solid #F39C12; text-align:center;'>
-        <div style='color:#AAB7B8; font-size:.8rem'>Change since 2005</div>
+        <div style='color:var(--color-text-muted); font-size:.8rem'>Change since 2005</div>
         <div style='color:#F39C12; font-size:1.6rem; font-weight:bold'>{change:+.1f}%</div>
     </div>""", unsafe_allow_html=True)
     k3.markdown(f"""
-    <div style='background:#1C2833; padding:1.2rem; border-radius:10px;
+    <div style='background:var(--color-bg-card); padding:1.2rem; border-radius:10px;
                 border-top:3px solid #8E44AD; text-align:center;'>
-        <div style='color:#AAB7B8; font-size:.8rem'>ML Forecast (2028)</div>
+        <div style='color:var(--color-text-muted); font-size:.8rem'>ML Forecast (2028)</div>
         <div style='color:#8E44AD; font-size:1.6rem; font-weight:bold'>{forecast_2028:.1f}%</div>
     </div>""", unsafe_allow_html=True)
     k4.markdown(f"""
-    <div style='background:#1C2833; padding:1.2rem; border-radius:10px;
+    <div style='background:var(--color-bg-card); padding:1.2rem; border-radius:10px;
                 border-top:3px solid #2980B9; text-align:center;'>
-        <div style='color:#AAB7B8; font-size:.8rem'>Global Average (ILO)</div>
+        <div style='color:var(--color-text-muted); font-size:.8rem'>Global Average (ILO)</div>
         <div style='color:#2980B9; font-size:1.6rem; font-weight:bold'>13.6%</div>
     </div>""", unsafe_allow_html=True)
 

@@ -142,22 +142,20 @@ class TestValidateDataFrame:
 class TestValidateAllDatasets:
     """Tests for validate_all_datasets function."""
 
-    def test_validate_all_datasets_structure(self, sample_macro_data, sample_county_data, sample_mobile_money_data):
+    def test_validate_all_datasets_structure(self, all_sample_data):
         """validate_all_datasets should return expected structure."""
-        data = {
-            "macro": sample_macro_data,
-            "county": sample_county_data,
-            "mobile_money": sample_mobile_money_data,
-        }
-        result = validate_all_datasets(data)
+        result = validate_all_datasets(all_sample_data)
         assert "macro" in result
         assert "county" in result
         assert "mobile_money" in result
+        assert "youth_unemp" in result
+        assert "sector_employ" in result
         for key in result:
             assert "status" in result[key]
-            assert "total_rows" in result[key]
-            assert "valid" in result[key]
-            assert "errors" in result[key]
+            if result[key]["status"] == "ok":
+                assert "total_rows" in result[key]
+                assert "valid" in result[key]
+                assert "errors" in result[key]
 
     def test_validate_all_datasets_missing_key(self):
         """Missing dataset key should be marked as missing."""
@@ -170,12 +168,11 @@ class TestValidateAllDatasets:
 class TestGetDataQualityReport:
     """Tests for get_data_quality_report function."""
 
-    def test_get_data_quality_report_returns_dataframe(self, sample_macro_data, sample_county_data):
+    def test_get_data_quality_report_returns_dataframe(self, all_sample_data):
         """Should return a DataFrame with quality metrics."""
-        data = {"macro": sample_macro_data, "county": sample_county_data}
-        report = get_data_quality_report(data)
+        report = get_data_quality_report(all_sample_data)
         assert isinstance(report, pd.DataFrame)
         assert "Dataset" in report.columns
         assert "Status" in report.columns
         assert "Error Rate" in report.columns
-        assert len(report) == 2
+        assert len(report) == 5  # All 5 datasets

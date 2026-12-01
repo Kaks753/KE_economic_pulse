@@ -5,6 +5,8 @@ Tests for ML models module.
 import pytest
 import pandas as pd
 import numpy as np
+import shutil
+from pathlib import Path
 from sklearn.ensemble import GradientBoostingRegressor
 
 from src.models.clustering import CountyClustering
@@ -148,6 +150,18 @@ class TestValidation:
 class TestModelRegistry:
     """Tests for model registry."""
 
+    @pytest.fixture(autouse=True)
+    def cleanup_registry(self):
+        """Clean up registry directory after each test."""
+        yield
+        # Clean up registry directory (ignore errors on Windows due to file locking)
+        registry_dir = Path(__file__).parents[1] / "models" / "registry"
+        if registry_dir.exists():
+            try:
+                shutil.rmtree(registry_dir, ignore_errors=True)
+            except (PermissionError, OSError):
+                pass  # Windows file locking, ignore
+
     def test_registry_initialization(self):
         """ModelRegistry should initialize correctly."""
         registry = ModelRegistry()
@@ -163,7 +177,7 @@ class TestModelRegistry:
 
         meta = registry.register(
             model=model,
-            name="test_model",
+            name="test_model_register",
             task="regression",
             target="y",
             features=["x1"],
@@ -174,11 +188,11 @@ class TestModelRegistry:
         )
 
         assert isinstance(meta, ModelMetadata)
-        assert meta.name == "test_model"
+        assert meta.name == "test_model_register"
         assert meta.version == "1.0.0"
 
         # Load back
-        loaded_model, loaded_meta = registry.load("test_model", "1.0.0")
+        loaded_model, loaded_meta = registry.load("test_model_register", "1.0.0")
         assert loaded_meta.name == meta.name
         assert loaded_meta.version == meta.version
 
@@ -192,7 +206,7 @@ class TestModelRegistry:
 
         registry.register(
             model=model,
-            name="test_list",
+            name="test_list_models",
             task="regression",
             target="y",
             features=["x1"],
@@ -202,7 +216,7 @@ class TestModelRegistry:
             y_train=y,
         )
 
-        versions = registry.list_models("test_list")
+        versions = registry.list_models("test_list_models")
         assert "1.0.0" in versions
 
     def test_registry_compare_versions(self):
@@ -215,7 +229,7 @@ class TestModelRegistry:
             model.fit(X, y)
             registry.register(
                 model=model,
-                name="test_compare",
+                name="test_compare_versions",
                 task="regression",
                 target="y",
                 features=["x1"],
@@ -225,7 +239,9 @@ class TestModelRegistry:
                 y_train=y,
             )
 
-        df = registry.compare_versions("test_compare", ["1.0.0", "2.0.0"])
+        versions = registry.list_models("test_compare_versions")
+        assert len(versions) == 2
+        df = registry.compare_versions("test_compare_versions", versions)
         assert len(df) == 2
         assert "version" in df.columns
         assert "r2" in df.columns

@@ -1,19 +1,17 @@
 """
-Page 2: County-Level Inequality Heatmap
-Choropleth + clustering of Kenya counties by poverty & development metrics.
+Page 2: County-Level Inequality Map
+Interactive Plotly scatter mapbox + clustering of Kenya counties by poverty & development metrics.
 """
+
+from __future__ import annotations
 
 import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
-import folium
-from streamlit_folium import st_folium
 from utils.ml_models import cluster_counties, compute_regional_stats
-
-from utils.chart_config import PLOTLY_CONFIG, dark_layout
+from utils.chart_config import PLOTLY_CONFIG, dark_layout, get_categorical_colors, get_sequential_colors
 
 
 CLUSTER_COLORS = {
@@ -33,63 +31,131 @@ METRIC_CONFIG = {
 }
 
 
-def _make_bubble_map(df: pd.DataFrame, metric: str, cfg: dict) -> folium.Map:
-    """Create a Folium bubble map for Kenya counties."""
-    m = folium.Map(
-        location=[0.0236, 37.9062],
-        zoom_start=6,
-        tiles="CartoDB dark_matter"
+def create_scatter_mapbox(df: pd.DataFrame, metric: str, cfg: dict, is_dark: bool = True) -> go.Figure:
+    """Create an interactive Plotly scatter mapbox for Kenya counties."""
+    tokens = dark_layout(is_dark=is_dark)
+    bg_color = tokens["plot_bgcolor"]
+    text_color = tokens["font"]["color"]
+    grid_color = tokens["xaxis"]["gridcolor"]
+
+    # Normalize metric for marker size
+    vals = df[metric]
+    min_v, max_v = vals.min(), vals.max()
+    norm = (vals - min_v) / (max_v - min_v + 1e-9)
+    sizes = 12 + norm * 35
+
+    # Color by cluster
+    cluster_colors = df["Cluster_Label"].map(CLUSTER_COLORS).fillna("#3498DB")
+
+    # Build hover text
+    hover_text = []
+    for _, row in df.iterrows():
+        c_label = row.get("Cluster_Label", "⚡ Transitioning")
+        hover_text.append(
+            f"<b>📍 {row['County']}</b><br>"
+            f"<span style='color:#AED6F1'>Region:</span> {row['Region']}<br>"
+            f"<span style='color:#AED6F1'>Cluster:</span> {c_label}<br>"
+            f"<hr style='margin:4px 0; border-color:{grid_color}'>"
+            f"🏚️ Poverty: <b>{row['Poverty_Rate']:.1f}%</b><br>"
+            f"👷 Unemployment: <b>{row['Unemployment_Rate']:.1f}%</b><br>"
+            f"📱 Mobile: <b>{row['Mobile_Penetration']:.1f}%</b><br>"
+            f"⚡ Electricity: <b>{row['Electricity_Access']:.1f}%</b><br>"
+            f"🌐 HDI: <b>{row['HDI_Score']:.3f}</b><br>"
+            f"👥 Population: <b>{row['Population_2019']:,}</b>"
+        )
+
+    fig = go.Figure()
+
+    fig.add_trace(go.Scattermapbox(
+        lat=df["Latitude"],
+        lon=df["Longitude"],
+        mode="markers",
+        marker=dict(
+            size=sizes,
+            color=cluster_colors,
+            opacity=0.85,
+            sizemode="diameter",
+            sizemin=8,
+        ),
+        text=hover_text,
+        hoverinfo="text",
+        name=cfg["label"],
+        customdata=df[["County", metric, "Cluster_Label", "Region"]].values,
+        hovertemplate="%{text}<extra></extra>",
+    ))
+
+    # Mapbox style
+    map_style = "carto-darkmatter" if is_dark else "carto-positron"
+
+    fig.update_layout(
+        mapbox=dict(
+            style=map_style,
+            center=dict(lat=0.0236, lon=37.9062),
+            zoom=5.5,
+        ),
+        plot_bgcolor=bg_color,
+        paper_bgcolor=bg_color,
+        font=dict(color=text_color),
+        margin=dict(l=0, r=0, t=0, b=0),
+        height=550,
+        showlegend=False,
+        hovermode="closest",
     )
 
-    vals    = df[metric]
-    min_v, max_v = vals.min(), vals.max()
+    return fig
 
-    for _, row in df.iterrows():
-        val     = row[metric]
-        norm    = (val - min_v) / (max_v - min_v + 1e-9)
-        radius  = 8 + norm * 28
 
-        # Color by cluster
-        c_label = row.get("Cluster_Label", "⚡ Transitioning")
-        color   = CLUSTER_COLORS.get(c_label, "#3498DB")
+def create_choropleth_style_bar(df: pd.DataFrame, metric: str, cfg: dict, is_dark: bool = True) -> go.Figure:
+    """Create a horizontal bar chart that mimics choropleth ranking."""
+    tokens = dark_layout(is_dark=is_dark)
+    bg_color = tokens["plot_bgcolor"]
+    text_color = tokens["font"]["color"]
+    grid_color = tokens["xaxis"]["gridcolor"]
 
-        popup_html = f"""
-        <div style='font-family:Arial; min-width:180px; background:#1C2833;
-                    color:white; padding:10px; border-radius:8px;'>
-            <b style='font-size:14px'>📍 {row['County']}</b><br>
-            <hr style='border-color:#2C3E50; margin:5px 0'>
-            <span style='color:#AED6F1'>Region:</span> {row['Region']}<br>
-            <span style='color:#AED6F1'>Cluster:</span> {c_label}<br>
-            <hr style='border-color:#2C3E50; margin:5px 0'>
-            🏚️ Poverty: <b>{row['Poverty_Rate']:.1f}%</b><br>
-            👷 Unemployment: <b>{row['Unemployment_Rate']:.1f}%</b><br>
-            📱 Mobile: <b>{row['Mobile_Penetration']:.1f}%</b><br>
-            ⚡ Electricity: <b>{row['Electricity_Access']:.1f}%</b><br>
-            🌐 HDI: <b>{row['HDI_Score']:.3f}</b><br>
-            👥 Population: <b>{row['Population_2019']:,}</b>
-        </div>
-        """
-        folium.CircleMarker(
-            location=[row["Latitude"], row["Longitude"]],
-            radius=radius,
-            color=color,
-            fill=True,
-            fill_color=color,
-            fill_opacity=0.75,
-            popup=folium.Popup(popup_html, max_width=240),
-            tooltip=f"{row['County']}: {val:.1f} {cfg['label']}"
-        ).add_to(m)
+    # Sort by metric
+    df_sorted = df.sort_values(metric, ascending=True).reset_index(drop=True)
 
-    return m
+    # Get sequential colors
+    colors = get_sequential_colors(cfg["colorscale"].lower(), is_dark)
+    n = len(df_sorted)
+    color_idx = np.linspace(2, len(colors) - 3, n, dtype=int)
+    bar_colors = [colors[i] for i in color_idx]
+
+    fig = go.Figure(go.Bar(
+        x=df_sorted[metric],
+        y=df_sorted["County"],
+        orientation="h",
+        marker_color=bar_colors,
+        text=[f"{v:.1f}" for v in df_sorted[metric]],
+        textposition="outside",
+        textfont=dict(color=text_color, size=10),
+        hovertemplate="<b>%{y}</b><br>" + cfg["label"] + ": %{x:.1f}<extra></extra>",
+    ))
+
+    fig.update_layout(
+        plot_bgcolor=bg_color,
+        paper_bgcolor=bg_color,
+        font=dict(color=text_color, size=11),
+        height=max(500, n * 22),
+        margin=dict(l=10, r=50, t=30, b=20),
+        xaxis=dict(gridcolor=grid_color, title=cfg["label"]),
+        yaxis=dict(gridcolor=grid_color, autorange="reversed"),
+        title=dict(text=f"All Counties Ranked by {cfg['label']}", font=dict(color=text_color, size=14)),
+    )
+
+    return fig
 
 
 def render(data: dict):
-    st.markdown("""
+    # Get theme from session state
+    is_dark = st.session_state.get("theme", "dark") == "dark"
+
+    st.markdown(f"""
     <div style='background: linear-gradient(135deg, #1A5276 0%, #154360 100%);
                 padding: .8rem 1.5rem; border-radius: 12px; margin-bottom: 1rem;'>
         <h2 style='color:white; margin:0; font-size:1.4rem;'>🗺️ County Inequality & Opportunity Map</h2>
         <p style='color:#AED6F1; margin:.2rem 0 0; font-size:.85rem;'>
-            Kenya 47 Counties · KNBS 2019 Census · KMeans Clustering · Interactive Map
+            Kenya 47 Counties · KNBS 2019 Census · KMeans Clustering · Interactive Plotly Map
         </p>
     </div>
     """, unsafe_allow_html=True)
@@ -98,9 +164,9 @@ def render(data: dict):
         st.markdown("""
         **What this page shows:**
         Socioeconomic data for all 47 Kenya counties from the KNBS 2019 Census, visualised as:
-        - An **interactive Folium map** with colour-coded county polygons
+        - An **interactive Plotly scatter mapbox** with colour-coded county markers
         - A **KMeans clustering** analysis grouping counties into 5 development tiers
-        - **Bubble charts** and **bar rankings** for cross-county comparisons
+        - **Ranked bar charts** and **scatter analysis** for cross-county comparisons
 
         **How to read the cluster tiers:**
         | Tier | Counties | Characteristics |
@@ -140,6 +206,12 @@ def render(data: dict):
             default=[],
             key="county_region"
         )
+        map_type = st.radio(
+            "Map Style",
+            ["Scatter Mapbox", "Ranked Bar Chart"],
+            key="county_map_type",
+            horizontal=True,
+        )
 
     cfg = METRIC_CONFIG[metric]
 
@@ -164,12 +236,16 @@ def render(data: dict):
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # ── Interactive Folium Map ───────────────────────────────────────
+    # ── Interactive Map ─────────────────────────────────────────────
     st.markdown(f"### 🗺️ Interactive Map — {cfg['icon']} {cfg['label']}")
-    st.caption("🖱️ Click any bubble for detailed county statistics")
+    st.caption("🖱️ Hover any marker for detailed county statistics • Use sidebar to switch views")
 
-    folium_map = _make_bubble_map(display_df, metric, cfg)
-    st_folium(folium_map, width=None, height=500, returned_objects=[])
+    if map_type == "Scatter Mapbox":
+        fig_map = create_scatter_mapbox(display_df, metric, cfg, is_dark)
+        st.plotly_chart(fig_map, use_container_width=True, config=PLOTLY_CONFIG)
+    else:
+        fig_bar = create_choropleth_style_bar(display_df, metric, cfg, is_dark)
+        st.plotly_chart(fig_bar, use_container_width=True, config=PLOTLY_CONFIG)
 
     # ── Cluster legend ──────────────────────────────────────────────
     st.markdown("#### 🏷️ Cluster Legend")
@@ -177,9 +253,9 @@ def render(data: dict):
     for i, (label, color) in enumerate(CLUSTER_COLORS.items()):
         count = len(county_df[county_df["Cluster_Label"] == label])
         legend_cols[i].markdown(f"""
-        <div style='background:#1C2833; border-left:4px solid {color};
+        <div style='background:var(--color-bg_card); border-left:4px solid {color};
                     padding:.6rem .8rem; border-radius:8px; text-align:center;'>
-            <div style='color:white; font-size:.85rem'>{label}</div>
+            <div style='color:var(--color-text_primary); font-size:.85rem'>{label}</div>
             <div style='color:{color}; font-weight:bold'>{count} counties</div>
         </div>
         """, unsafe_allow_html=True)
@@ -201,12 +277,9 @@ def render(data: dict):
             textposition="outside"
         ))
         fig_top.update_layout(
-            plot_bgcolor="#0E1117", paper_bgcolor="#0E1117",
-            font=dict(color="white", size=11),
-            height=360, margin=dict(l=10, r=50, t=20, b=20),
-            xaxis=dict(gridcolor="#2C3E50"),
-            yaxis=dict(autorange="reversed")
+            **dark_layout(height=360, margin=dict(l=10, r=50, t=20, b=20), is_dark=is_dark)
         )
+        fig_top.update_layout(yaxis=dict(autorange="reversed"))
         st.plotly_chart(fig_top, use_container_width=True, config=PLOTLY_CONFIG)
 
     with col_b:
@@ -221,12 +294,9 @@ def render(data: dict):
             textposition="outside"
         ))
         fig_bot.update_layout(
-            plot_bgcolor="#0E1117", paper_bgcolor="#0E1117",
-            font=dict(color="white", size=11),
-            height=360, margin=dict(l=10, r=50, t=20, b=20),
-            xaxis=dict(gridcolor="#2C3E50"),
-            yaxis=dict(autorange="reversed")
+            **dark_layout(height=360, margin=dict(l=10, r=50, t=20, b=20), is_dark=is_dark)
         )
+        fig_bot.update_layout(yaxis=dict(autorange="reversed"))
         st.plotly_chart(fig_bot, use_container_width=True, config=PLOTLY_CONFIG)
 
     # ── Regional summary ─────────────────────────────────────────────
@@ -241,12 +311,7 @@ def render(data: dict):
         labels={"value": "Rate (%)", "variable": "Indicator"}
     )
     fig_reg.update_layout(
-        plot_bgcolor="#0E1117", paper_bgcolor="#0E1117",
-        font=dict(color="white"), height=380,
-        legend=dict(bgcolor="#1C2833", font=dict(color="white")),
-        title_font=dict(color="white", size=16),
-        xaxis=dict(gridcolor="#2C3E50"),
-        yaxis=dict(gridcolor="#2C3E50"),
+        **dark_layout(height=380, is_dark=is_dark)
     )
     st.plotly_chart(fig_reg, use_container_width=True, config=PLOTLY_CONFIG)
 
@@ -265,12 +330,7 @@ def render(data: dict):
                 "Poverty_Rate": "Poverty Rate (%)"}
     )
     fig_sc.update_layout(
-        plot_bgcolor="#0E1117", paper_bgcolor="#0E1117",
-        font=dict(color="white"), height=420,
-        legend=dict(bgcolor="#1C2833", font=dict(color="white"), title="Cluster"),
-        title_font=dict(color="white", size=16),
-        xaxis=dict(gridcolor="#2C3E50"),
-        yaxis=dict(gridcolor="#2C3E50"),
+        **dark_layout(height=420, is_dark=is_dark)
     )
     st.plotly_chart(fig_sc, use_container_width=True, config=PLOTLY_CONFIG)
 

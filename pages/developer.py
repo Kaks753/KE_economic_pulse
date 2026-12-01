@@ -10,21 +10,21 @@ import pandas as pd
 
 def render(data: dict):
     st.markdown("""
-    <div style='background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+    <div style='background: linear-gradient(135deg, var(--color-navy-dark) 0%, var(--color-navy) 50%, var(--color-navy-mid) 100%);
                 padding: 3rem 2rem; border-radius: 20px; margin-bottom: 2rem; text-align:center;'>
         <div style='font-size:4rem'>🇰🇪</div>
-        <h1 style='color:white; font-size:2.5rem; margin:.5rem 0'>Kenya Economic Pulse</h1>
-        <p style='color:#AED6F1; font-size:1.1rem; margin:.3rem 0'>
+        <h1 style='color:var(--color-text-inverse); font-size:2.5rem; margin:.5rem 0'>Kenya Economic Pulse</h1>
+        <p style='color:var(--color-blue-light); font-size:1.1rem; margin:.3rem 0'>
             End-to-End Data Science Portfolio Project
         </p>
         <div style='display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; margin-top:1.5rem;'>
-            <span style='background:rgba(255,255,255,.1); color:#AED6F1; padding:.4rem 1rem;
-                         border-radius:20px; font-size:.85rem;'>v2.2.0</span>
-            <span style='background:rgba(255,255,255,.1); color:#AED6F1; padding:.4rem 1rem;
-                         border-radius:20px; font-size:.85rem;'>April 2026</span>
-            <span style='background:rgba(255,255,255,.1); color:#AED6F1; padding:.4rem 1rem;
+            <span style='background:rgba(255,255,255,.1); color:var(--color-blue-light); padding:.4rem 1rem;
+                         border-radius:20px; font-size:.85rem;'>v2.4.0</span>
+            <span style='background:rgba(255,255,255,.1); color:var(--color-blue-light); padding:.4rem 1rem;
+                         border-radius:20px; font-size:.85rem;'>December 2026</span>
+            <span style='background:rgba(255,255,255,.1); color:var(--color-blue-light); padding:.4rem 1rem;
                          border-radius:20px; font-size:.85rem;'>MIT License</span>
-            <span style='background:rgba(255,255,255,.1); color:#AED6F1; padding:.4rem 1rem;
+            <span style='background:rgba(255,255,255,.1); color:var(--color-blue-light); padding:.4rem 1rem;
                          border-radius:20px; font-size:.85rem;'>Python 3.10+</span>
         </div>
     </div>
@@ -35,41 +35,41 @@ def render(data: dict):
     col_a, col_b = st.columns([1, 2])
     with col_a:
         st.markdown("""
-        <div style='background:#1C2833; padding:2rem; border-radius:16px; text-align:center;
-                    border:1px solid #2C3E50;'>
+        <div style='background:var(--color-bg-card); padding:2rem; border-radius:16px; text-align:center;
+                    border:1px solid var(--color-border_default);'>
             <div style='font-size:5rem'>👨‍💻</div>
-            <h2 style='color:white; margin:.5rem 0; font-size:1.4rem'>Stephen Muema</h2>
-            <p style='color:#3498DB; font-size:.9rem; margin:.2rem 0'>Data Scientist & ML Engineer</p>
-            <p style='color:#7F8C8D; font-size:.85rem; margin:.2rem 0'>📍 Nairobi, Kenya 🇰🇪</p>
-            <hr style='border-color:#2C3E50; margin:.8rem 0'>
+            <h2 style='color:var(--color-text-primary); margin:.5rem 0; font-size:1.4rem'>Stephen Muema</h2>
+            <p style='color:var(--color-info); font-size:.9rem; margin:.2rem 0'>Data Scientist & ML Engineer</p>
+            <p style='color:var(--color-text-muted); font-size:.85rem; margin:.2rem 0'>📍 Nairobi, Kenya 🇰🇪</p>
+            <hr style='border-color:var(--color-border_default); margin:.8rem 0'>
             <a href='https://muemastephenportfolio.netlify.app/' target='_blank'
-               style='color:#3498DB; text-decoration:none; font-size:.85rem;'>🌐 Portfolio</a><br><br>
+               style='color:var(--color-info); text-decoration:none; font-size:.85rem;'>🌐 Portfolio</a><br><br>
             <a href='https://github.com/Kaks753/KE_economic_pulse' target='_blank'
-               style='color:#AAB7B8; text-decoration:none; font-size:.85rem;'>🐙 GitHub</a><br><br>
+               style='color:var(--color-text-muted); text-decoration:none; font-size:.85rem;'>🐙 GitHub</a><br><br>
             <a href='mailto:stephenmuema@proton.me'
-               style='color:#AAB7B8; text-decoration:none; font-size:.85rem;'>📧 Email</a>
+               style='color:var(--color-text-muted); text-decoration:none; font-size:.85rem;'>📧 Email</a>
         </div>
         """, unsafe_allow_html=True)
     with col_b:
         st.markdown("""
-        <div style='background:#1C2833; padding:2rem; border-radius:16px; border:1px solid #2C3E50;'>
-            <h3 style='color:#3498DB; margin-top:0'>About This Project</h3>
-            <p style='color:#AAB7B8; line-height:1.8; font-size:.95rem;'>
-                <b style='color:white'>Kenya Economic Pulse</b> is a production-quality, end-to-end
+        <div style='background:var(--color-bg-card); padding:2rem; border-radius:16px; border:1px solid var(--color-border_default);'>
+            <h3 style='color:var(--color-info); margin-top:0'>About This Project</h3>
+            <p style='color:var(--color-text-secondary); line-height:1.8; font-size:.95rem;'>
+                <b style='color:var(--color-text-primary)'>Kenya Economic Pulse</b> is a production-quality, end-to-end
                 data science portfolio built to demonstrate mastery across the full ML pipeline:
                 data acquisition, cleaning, feature engineering, ML modelling, forecasting,
                 anomaly detection, and interactive visualisation.
             </p>
-            <p style='color:#AAB7B8; line-height:1.8; font-size:.95rem;'>
+            <p style='color:var(--color-text-secondary); line-height:1.8; font-size:.95rem;'>
                 The project answers three core economic questions using data and ML:
             </p>
-            <ol style='color:#AAB7B8; line-height:2; font-size:.92rem;'>
-                <li>Does <b style='color:white'>M-Pesa mobile money</b> reduce poverty?
-                    <span style='color:#27AE60'>(R² = 0.904 ✓)</span></li>
-                <li>Can we <b style='color:white'>cluster Kenya's counties</b> by development level?
-                    <span style='color:#27AE60'>(KMeans k=5 ✓)</span></li>
-                <li>What policies best reduce <b style='color:white'>youth unemployment</b>?
-                    <span style='color:#27AE60'>(GBM model ✓)</span></li>
+            <ol style='color:var(--color-text-secondary); line-height:2; font-size:.92rem;'>
+                <li>Does <b style='color:var(--color-text-primary)'>M-Pesa mobile money</b> reduce poverty?
+                    <span style='color:var(--color-success)'>(R² = 0.904 ✓)</span></li>
+                <li>Can we <b style='color:var(--color-text-primary)'>cluster Kenya's counties</b> by development level?
+                    <span style='color:var(--color-success)'>(KMeans k=5 ✓)</span></li>
+                <li>What policies best reduce <b style='color:var(--color-text-primary)'>youth unemployment</b>?
+                    <span style='color:var(--color-success)'>(GBM model ✓)</span></li>
             </ol>
         </div>
         """, unsafe_allow_html=True)
@@ -94,10 +94,10 @@ def render(data: dict):
     for i, (icon, name, desc) in enumerate(pages):
         col = cols[i % 2]
         col.markdown(f"""
-        <div style='background:#1C2833; padding:1rem; border-radius:10px; margin-bottom:.6rem;
-                    border-left:3px solid #3498DB;'>
-            <b style='color:white'>{icon} {name}</b>
-            <p style='color:#7F8C8D; font-size:.82rem; margin:.3rem 0 0'>{desc}</p>
+        <div style='background:var(--color-bg-card); padding:1rem; border-radius:10px; margin-bottom:.6rem;
+                    border-left:3px solid var(--color-info);'>
+            <b style='color:var(--color-text-primary)'>{icon} {name}</b>
+            <p style='color:var(--color-text-muted); font-size:.82rem; margin:.3rem 0 0'>{desc}</p>
         </div>
         """, unsafe_allow_html=True)
 

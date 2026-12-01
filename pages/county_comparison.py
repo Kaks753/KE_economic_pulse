@@ -10,7 +10,7 @@ import numpy as np
 import plotly.graph_objects as go
 import plotly.express as px
 
-from utils.chart_config import PLOTLY_CONFIG, dark_layout
+from utils.chart_config import PLOTLY_CONFIG, dark_layout, get_theme_colors
 
 
 # ── Metric definitions ────────────────────────────────────────────────
@@ -50,12 +50,15 @@ def _fmt(val, metric):
 
 
 def render(data: dict):
+    theme = st.session_state.get("theme", "dark")
+    colors = get_theme_colors(theme == "dark")
+
     # ── Compact header ─────────────────────────────────────────────────
     st.markdown("""
-    <div style='background: linear-gradient(135deg, #1B2631 0%, #21618C 100%);
+    <div style='background: linear-gradient(135deg, var(--color-navy-dark) 0%, var(--color-navy) 100%);
                 padding: .8rem 1.5rem; border-radius: 12px; margin-bottom: 1rem;'>
-        <h2 style='color:white; margin:0; font-size:1.4rem;'>⚖️ County Comparison Tool</h2>
-        <p style='color:#AED6F1; margin:.2rem 0 0; font-size:.85rem;'>
+        <h2 style='color:var(--color-text-inverse); margin:0; font-size:1.4rem;'>⚖️ County Comparison Tool</h2>
+        <p style='color:var(--color-blue-light); margin:.2rem 0 0; font-size:.85rem;'>
             Compare up to 5 Kenya counties side-by-side across all socioeconomic dimensions
         </p>
     </div>
@@ -107,10 +110,10 @@ def render(data: dict):
             st.error("Max 5 counties. Please remove some.")
             return
         st.markdown(f"""
-        <div style='background:#1C2833; padding:.7rem 1rem; border-radius:8px;
-                    border-left:3px solid #3498DB; font-size:.82rem; color:#AAB7B8;'>
-            Comparing <b style='color:white'>{len(selected)}</b> counties across
-            <b style='color:white'>6</b> socioeconomic metrics
+        <div style='background:var(--color-bg-card); padding:.7rem 1rem; border-radius:8px;
+                    border-left:3px solid var(--color-info); font-size:.82rem; color:var(--color-text-muted);'>
+            Comparing <b style='color:var(--color-text-primary)'>{len(selected)}</b> counties across
+            <b style='color:var(--color-text-primary)'>6</b> socioeconomic metrics
         </div>
         """, unsafe_allow_html=True)
 
@@ -279,10 +282,10 @@ def render(data: dict):
     worst_c = min(score_data, key=score_data.get)
     diff    = score_data[best_c] - score_data[worst_c]
     st.markdown(f"""
-    <div style='background:linear-gradient(135deg,#0B3D6E,#1A5276); padding:1rem 1.5rem;
-                border-radius:10px; border-left:4px solid #3498DB; margin-top:.5rem;'>
-        <p style='color:#AED6F1; font-size:.78rem; margin:0 0 .3rem;'>🔍 Key Insight</p>
-        <p style='color:white; font-size:.92rem; margin:0; line-height:1.7;'>
+    <div style='background:linear-gradient(135deg,var(--color-navy-dark),var(--color-navy)); padding:1rem 1.5rem;
+                border-radius:10px; border-left:4px solid var(--color-info); margin-top:.5rem;'>
+        <p style='color:var(--color-blue-light); font-size:.78rem; margin:0 0 .3rem;'>🔍 Key Insight</p>
+        <p style='color:var(--color-text-inverse); font-size:.92rem; margin:0; line-height:1.7;'>
             Among selected counties, <b>{best_c}</b> leads with a composite score of
             <b>{score_data[best_c]:.0f}/100</b> while <b>{worst_c}</b> lags at
             <b>{score_data[worst_c]:.0f}/100</b> — a gap of <b>{diff:.0f} points</b>.

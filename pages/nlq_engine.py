@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 import re
 import warnings
 
-from utils.chart_config import PLOTLY_CONFIG, dark_layout
+from utils.chart_config import PLOTLY_CONFIG, dark_layout, get_theme_colors
 warnings.filterwarnings("ignore")
 
 
@@ -325,14 +325,18 @@ def _dark_layout(title: str, xtitle: str = "", ytitle: str = "") -> dict:
 
 
 def render(data: dict):
+    # Get theme-aware colors
+    theme = st.session_state.get("theme", "dark")
+    colors = get_theme_colors(theme == "dark")
+
     # ── Compact header ────────────────────────────────────────────────
-    st.markdown("""
-    <div style='background: linear-gradient(135deg, #0D1B2A 0%, #1B2838 50%, #1C4E80 100%);
+    st.markdown(f"""
+    <div style='background: linear-gradient(135deg, var(--color-navy-dark) 0%, var(--color-navy) 50%, var(--color-navy-mid) 100%);
                 padding: 1rem 1.5rem; border-radius: 12px; margin-bottom: 1.2rem;
                 display:flex; align-items:center; gap:1rem;'>
         <div>
-            <h2 style='color:white; margin:0; font-size:1.4rem;'>💬 Natural Language Query Engine</h2>
-            <p style='color:#AED6F1; margin:.2rem 0 0; font-size:.85rem;'>
+            <h2 style='color:var(--color-text-inverse); margin:0; font-size:1.4rem;'>💬 Natural Language Query Engine</h2>
+            <p style='color:var(--color-blue-light); margin:.2rem 0 0; font-size:.85rem;'>
                 Ask any question about Kenya's economy in plain English — get instant data-backed answers
             </p>
         </div>
@@ -396,19 +400,20 @@ def render(data: dict):
     question = st.session_state["nlq_active_question"]
 
     if not question or question.strip() == "":
-        st.markdown("""
-        <div style='background:#1C2833; padding:1.5rem; border-radius:12px; text-align:center;'>
+        st.markdown(f"""
+        <div style='background:var(--color-bg-card); padding:1.5rem; border-radius:12px; text-align:center;
+                    border:1px solid var(--color-border_default);'>
             <div style='font-size:2.5rem'>🇰🇪</div>
-            <h3 style='color:#3498DB; margin:.4rem 0 .3rem'>Kenya Economic Intelligence</h3>
-            <p style='color:#7F8C8D; font-size:.9rem; max-width:600px; margin:0 auto;'>
+            <h3 style='color:var(--color-info); margin:.4rem 0 .3rem'>Kenya Economic Intelligence</h3>
+            <p style='color:var(--color-text-muted); font-size:.9rem; max-width:600px; margin:0 auto;'>
                 Type a question above or click an example button to get instant, data-backed answers
                 about Kenya's macro economy, 47 counties, M-Pesa, youth unemployment, and more.
             </p>
             <div style='display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center; margin-top:1rem;'>
-                <span style='background:#0E1117; color:#3498DB; padding:.3rem .8rem; border-radius:20px; font-size:.78rem; border:1px solid #2C3E50;'>📊 6 Datasets</span>
-                <span style='background:#0E1117; color:#27AE60; padding:.3rem .8rem; border-radius:20px; font-size:.78rem; border:1px solid #2C3E50;'>🗺️ 47 Counties</span>
-                <span style='background:#0E1117; color:#F39C12; padding:.3rem .8rem; border-radius:20px; font-size:.78rem; border:1px solid #2C3E50;'>🤖 16 Topics</span>
-                <span style='background:#0E1117; color:#8E44AD; padding:.3rem .8rem; border-radius:20px; font-size:.78rem; border:1px solid #2C3E50;'>⚡ Instant Answers</span>
+                <span style='background:var(--color-bg-primary); color:var(--color-info); padding:.3rem .8rem; border-radius:20px; font-size:.78rem; border:1px solid var(--color-border_default);'>📊 6 Datasets</span>
+                <span style='background:var(--color-bg-primary); color:var(--color-success); padding:.3rem .8rem; border-radius:20px; font-size:.78rem; border:1px solid var(--color-border_default);'>🗺️ 47 Counties</span>
+                <span style='background:var(--color-bg-primary); color:var(--color-warning); padding:.3rem .8rem; border-radius:20px; font-size:.78rem; border:1px solid var(--color-border_default);'>🤖 16 Topics</span>
+                <span style='background:var(--color-bg-primary); color:var(--color-accent); padding:.3rem .8rem; border-radius:20px; font-size:.78rem; border:1px solid var(--color-border_default);'>⚡ Instant Answers</span>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -421,12 +426,12 @@ def render(data: dict):
 
     # Answer box
     st.markdown(f"""
-    <div style='background:linear-gradient(135deg,#0B3D6E,#1A5276); padding:1.2rem 1.5rem;
-                border-radius:12px; border-left:4px solid #3498DB; margin-bottom:.8rem;'>
-        <p style='color:#AED6F1; font-size:.75rem; margin:0 0 .3rem;'>
-            🎯 Detected topic: <b style='color:white'>{topic.replace("_"," ").title()}</b>
+    <div style='background:linear-gradient(135deg,var(--color-navy-dark),var(--color-navy)); padding:1.2rem 1.5rem;
+                border-radius:12px; border-left:4px solid var(--color-info); margin-bottom:.8rem;'>
+        <p style='color:var(--color-blue-light); font-size:.75rem; margin:0 0 .3rem;'>
+            🎯 Detected topic: <b style='color:var(--color-text-inverse)'>{topic.replace("_"," ").title()}</b>
         </p>
-        <p style='color:white; font-size:1rem; margin:0; line-height:1.7;'>{result["text"]}</p>
+        <p style='color:var(--color-text-inverse); font-size:1rem; margin:0; line-height:1.7;'>{result["text"]}</p>
     </div>
     """, unsafe_allow_html=True)
 

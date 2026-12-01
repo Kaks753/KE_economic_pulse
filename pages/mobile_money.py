@@ -11,15 +11,18 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 from utils.ml_models import mobile_money_poverty_model
 
-from utils.chart_config import PLOTLY_CONFIG, dark_layout
+from utils.chart_config import PLOTLY_CONFIG, dark_layout, get_theme_colors
 
 
 def render(data: dict):
+    theme = st.session_state.get("theme", "dark")
+    colors = get_theme_colors(theme == "dark")
+
     st.markdown("""
-    <div style='background: linear-gradient(135deg, #1E8449 0%, #117A65 100%);
+    <div style='background: linear-gradient(135deg, var(--color-success) 0%, var(--color-teal) 100%);
                 padding: .8rem 1.5rem; border-radius: 12px; margin-bottom: 1rem;'>
-        <h2 style='color:white; margin:0; font-size:1.4rem;'> M-Pesa & Mobile Money Impact Predictor</h2>
-        <p style='color:#A9DFBF; margin:.2rem 0 0; font-size:.85rem;'>
+        <h2 style='color:var(--color-text-inverse); margin:0; font-size:1.4rem;'> M-Pesa & Mobile Money Impact Predictor</h2>
+        <p style='color:var(--color-green-pale); margin:.2rem 0 0; font-size:.85rem;'>
             17 years of CBK data · ML regression · Does mobile money reduce poverty?
         </p>
     </div>
@@ -66,9 +69,9 @@ def render(data: dict):
     ]
     for col, (lbl, val, color) in zip([k1,k2,k3,k4,k5], kpis):
         col.markdown(f"""
-        <div style='background:#1C2833; padding:1rem; border-radius:10px;
+        <div style='background:var(--color-bg-card); padding:1rem; border-radius:10px;
                     border-top:3px solid {color}; text-align:center;'>
-            <div style='color:#AAB7B8; font-size:.78rem'>{lbl}</div>
+            <div style='color:var(--color-text-muted); font-size:.78rem'>{lbl}</div>
             <div style='color:{color}; font-size:1.4rem; font-weight:bold'>{val}</div>
         </div>
         """, unsafe_allow_html=True)
@@ -222,14 +225,14 @@ def render(data: dict):
 
     # ── Key insight ──────────────────────────────────────────────────
     st.markdown("""
-    <div style='background:linear-gradient(135deg,#1E8449,#117A65); padding:1.5rem;
+    <div style='background:linear-gradient(135deg,var(--color-success),var(--color-teal)); padding:1.5rem;
                 border-radius:12px; margin-top:1rem;'>
-        <h3 style='color:white; margin:0'>🔍 Key Insight</h3>
-        <p style='color:#A9DFBF; margin-top:.5rem; font-size:1rem;'>
+        <h3 style='color:var(--color-text-inverse); margin:0'>🔍 Key Insight</h3>
+        <p style='color:var(--color-green-pale); margin-top:.5rem; font-size:1rem;'>
             Since M-Pesa launched in 2007, Kenya's national poverty rate dropped from
-            <b style='color:white'>46.8% → 33.5%</b> while financial inclusion rose from
-            <b style='color:white'>26.4% → 85.1%</b>. The ML model confirms that
-            <b style='color:white'>financial inclusion and M-Pesa user growth</b> are
+            <b style='color:var(--color-text-inverse)'>46.8% → 33.5%</b> while financial inclusion rose from
+            <b style='color:var(--color-text-inverse)'>26.4% → 85.1%</b>. The ML model confirms that
+            <b style='color:var(--color-text-inverse)'>financial inclusion and M-Pesa user growth</b> are
             the strongest predictors of poverty reduction — more than GDP growth alone.
         </p>
     </div>

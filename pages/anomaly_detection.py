@@ -13,7 +13,7 @@ from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
 import warnings
 
-from utils.chart_config import PLOTLY_CONFIG, dark_layout
+from utils.chart_config import PLOTLY_CONFIG, dark_layout, get_theme_colors
 warnings.filterwarnings("ignore")
 
 
@@ -27,11 +27,14 @@ KNOWN_SHOCKS = {
 
 
 def render(data: dict):
+    theme = st.session_state.get("theme", "dark")
+    colors = get_theme_colors(theme == "dark")
+
     st.markdown("""
-    <div style='background: linear-gradient(135deg, #1C1C1C 0%, #4A235A 50%, #6C3483 100%);
+    <div style='background: linear-gradient(135deg, var(--color-navy-dark) 0%, var(--color-navy) 50%, var(--color-navy-mid) 100%);
                 padding: .8rem 1.5rem; border-radius: 12px; margin-bottom: 1rem;'>
-        <h2 style='color:white; margin:0; font-size:1.4rem;'>🔍 Anomaly Detection Engine</h2>
-        <p style='color:#D7BDE2; margin:.2rem 0 0; font-size:.85rem;'>
+        <h2 style='color:var(--color-text-inverse); margin:0; font-size:1.4rem;'>🔍 Anomaly Detection Engine</h2>
+        <p style='color:var(--color-blue-light); margin:.2rem 0 0; font-size:.85rem;'>
             Isolation Forest ML · Detects economic shocks and outlier years in Kenya's macro data
         </p>
     </div>
@@ -123,9 +126,9 @@ def render(data: dict):
     ]
     for col, (lbl, val, clr) in zip([c1, c2, c3, c4], cards):
         col.markdown(f"""
-        <div style='background:#1C2833; padding:1rem; border-radius:10px;
+        <div style='background:var(--color-bg-card); padding:1rem; border-radius:10px;
                     border-top:3px solid {clr}; text-align:center;'>
-            <div style='color:#AAB7B8; font-size:.8rem'>{lbl}</div>
+            <div style='color:var(--color-text-muted); font-size:.8rem'>{lbl}</div>
             <div style='color:{clr}; font-size:1.5rem; font-weight:bold'>{val}</div>
         </div>
         """, unsafe_allow_html=True)
@@ -262,17 +265,17 @@ def render(data: dict):
 
     # ── Insight box ──────────────────────────────────────────────────
     st.markdown(f"""
-    <div style='background:#1C2833; padding:1.5rem; border-radius:12px;
-                border-left:4px solid #8E44AD; margin-top:1rem;'>
-        <h4 style='color:#D7BDE2; margin:0'>🔬 Isolation Forest Methodology</h4>
-        <p style='color:#AAB7B8; font-size:.9rem; margin-top:.5rem; line-height:1.7;'>
+    <div style='background:var(--color-bg-card); padding:1.5rem; border-radius:12px;
+                border-left:4px solid var(--color-accent); margin-top:1rem;'>
+        <h4 style='color:var(--color-text-secondary); margin:0'>🔬 Isolation Forest Methodology</h4>
+        <p style='color:var(--color-text-muted); font-size:.9rem; margin-top:.5rem; line-height:1.7;'>
             Isolation Forest detects anomalies by randomly partitioning the feature space —
             anomalous observations are isolated in fewer partitions. The contamination
-            parameter (currently <b style='color:white'>{contamination:.0%}</b>) sets the
+            parameter (currently <b style='color:var(--color-text-primary)'>{contamination:.0%}</b>) sets the
             expected proportion of outliers. Red stars indicate years detected as economically
-            anomalous based on <b style='color:white'>{len(selected_cols)}</b> simultaneous
+            anomalous based on <b style='color:var(--color-text-primary)'>{len(selected_cols)}</b> simultaneous
             macro indicators. Detected anomalies include:
-            <b style='color:#E74C3C'>{", ".join(str(int(y)) for y in sorted(anomaly_years))}</b>.
+            <b style='color:var(--color-danger)'>{", ".join(str(int(y)) for y in sorted(anomaly_years))}</b>.
         </p>
     </div>
     """, unsafe_allow_html=True)

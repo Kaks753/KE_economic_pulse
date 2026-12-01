@@ -14,6 +14,7 @@ from src.design.tokens import (
     get_categorical_palette,
     get_sequential_palette,
     get_status_color,
+    inject_theme_css,
 )
 
 PLOTLY_CONFIG = {
@@ -155,3 +156,18 @@ def get_sequential_colors(name: str, is_dark: bool = True) -> list[str]:
 def get_status_color(status: str, is_dark: bool = True) -> str:
     """Get semantic status color (success/warning/danger/info)."""
     return get_status_color(status, "dark" if is_dark else "light")
+
+
+# Re-export inject_theme_css from design tokens for convenience
+__all__ = [
+    "PLOTLY_CONFIG",
+    "dark_layout",
+    "light_layout",
+    "get_layout",
+    "responsive_columns",
+    "kpi_card",
+    "get_categorical_colors",
+    "get_sequential_colors",
+    "get_status_color",
+    "inject_theme_css",
+]

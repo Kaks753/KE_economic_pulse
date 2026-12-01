@@ -153,11 +153,6 @@ def get_sequential_colors(name: str, is_dark: bool = True) -> list[str]:
     return get_sequential_palette(name, "dark" if is_dark else "light")
 
 
-def get_status_color(status: str, is_dark: bool = True) -> str:
-    """Get semantic status color (success/warning/danger/info)."""
-    return get_status_color(status, "dark" if is_dark else "light")
-
-
 # Re-export inject_theme_css from design tokens for convenience
 __all__ = [
     "PLOTLY_CONFIG",

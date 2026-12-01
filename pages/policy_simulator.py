@@ -12,7 +12,8 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 import warnings
 
-from utils.chart_config import PLOTLY_CONFIG, dark_layout, get_theme_colors
+from utils.chart_config import PLOTLY_CONFIG, dark_layout
+from src.design.tokens import get_theme_colors
 warnings.filterwarnings("ignore")
 
 

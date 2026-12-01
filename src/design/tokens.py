@@ -301,3 +301,23 @@ def get_status_color(status: str, mode: ThemeMode = "dark") -> str:
     """Get semantic status color."""
     tokens = get_tokens(mode)
     return getattr(tokens.colors, status, tokens.colors.info)
+
+
+def get_theme_colors(is_dark: bool = True) -> Dict[str, str]:
+    """Get theme-aware color dictionary for inline HTML/CSS styling."""
+    mode: ThemeMode = "dark" if is_dark else "light"
+    tokens = get_tokens(mode)
+    c = tokens.colors
+    return {
+        "bg": c.bg_primary,
+        "card": c.bg_card,
+        "text": c.text_primary,
+        "muted": c.text_muted,
+        "border": c.border_default,
+        "primary": c.info,
+        "success": c.success,
+        "warning": c.warning,
+        "danger": c.danger,
+        "info": c.info,
+        "accent": c.accent,
+    }

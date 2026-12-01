@@ -10,7 +10,8 @@ import numpy as np
 import plotly.graph_objects as go
 import plotly.express as px
 
-from utils.chart_config import PLOTLY_CONFIG, dark_layout, get_theme_colors
+from utils.chart_config import PLOTLY_CONFIG, dark_layout
+from src.design.tokens import get_theme_colors
 
 
 # ── Metric definitions ────────────────────────────────────────────────

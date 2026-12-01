@@ -601,25 +601,18 @@ def render(data: dict):
     if "nlq_context" not in st.session_state:
         st.session_state["nlq_context"] = {}
 
-    # ── Search bar with form for Enter key support ─────────────────────
-    with st.form("nlq_form", clear_on_submit=False):
-        typed = st.text_input(
-            "🔍 Ask a question about Kenya's economy:",
-            value=st.session_state["nlq_active_question"],
-            placeholder="e.g. What is Kenya's poverty rate?  |  Which county is poorest?  |  Show M-Pesa growth",
-            key="nlq_text_input",
-            label_visibility="collapsed"
-        )
-        submit = st.form_submit_button("🔍 Search", use_container_width=True)
-        
-        if typed != st.session_state["nlq_active_question"]:
-            st.session_state["nlq_active_question"] = typed
-        
-        # If form submitted and question exists, process it
-        if submit and typed.strip():
-            question = typed.strip()
-        else:
-            question = st.session_state["nlq_active_question"]
+    # ── Search bar ────────────────────────────────────────────────────
+    typed = st.text_input(
+        "🔍 Ask a question about Kenya's economy:",
+        value=st.session_state["nlq_active_question"],
+        placeholder="e.g. What is Kenya's poverty rate?  |  Which county is poorest?  |  Show M-Pesa growth",
+        key="nlq_text_input",
+        label_visibility="collapsed",
+        on_change=lambda: setattr(st.session_state, "nlq_active_question", st.session_state.nlq_text_input)
+    )
+
+    # Update session state on typing (Enter triggers on_change)
+    question = st.session_state["nlq_active_question"]
 
     # ── Example question buttons ──────────────────────────────────────
     st.markdown("<p style='color:var(--color-text-muted); font-size:.82rem; margin:.4rem 0 .2rem;'>💡 <b>Quick questions — click to try:</b></p>", unsafe_allow_html=True)

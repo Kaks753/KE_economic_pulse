@@ -243,7 +243,9 @@ def generate_executive_summary(data: dict) -> bytes:
     styles = getSampleStyleSheet()
 
     def _ps(name, **kw):
-        return ParagraphStyle(name, parent=styles["Normal"], **kw)
+        # Allow caller to override parent, default to Normal
+        parent = kw.pop("parent", styles["Normal"])
+        return ParagraphStyle(name, parent=parent, **kw)
 
     # ── Styles ────────────────────────────────────────────────────────
     title_s   = _ps("Title", fontName="Helvetica-Bold", fontSize=23,

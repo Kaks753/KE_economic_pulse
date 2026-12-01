@@ -34,7 +34,7 @@ METRIC_CONFIG = {
 
 
 def create_scatter_mapbox(df: pd.DataFrame, metric: str, cfg: dict, is_dark: bool = True) -> go.Figure:
-    """Create an interactive Plotly scatter mapbox using go.Scattermapbox."""
+    """Create an interactive Plotly scatter mapbox using px.scatter_mapbox (free CartoDB tiles)."""
     tokens = dark_layout(is_dark=is_dark)
     bg_color = tokens["plot_bgcolor"]
     text_color = tokens["font"]["color"]
@@ -68,21 +68,39 @@ def create_scatter_mapbox(df: pd.DataFrame, metric: str, cfg: dict, is_dark: boo
 
     map_style = "carto-darkmatter" if is_dark else "carto-positron"
 
-    fig = go.Figure(go.Scattermapbox(
-        lat=df["Latitude"],
-        lon=df["Longitude"],
-        mode="markers",
-        marker=dict(
-            size=sizes,
-            color=cluster_colors.tolist(),
-            opacity=0.85,
-            sizemode="diameter",
-            sizemin=8,
-        ),
-        text=hover_text,
-        hoverinfo="text",
-        name=cfg["label"],
-    ))
+    # Use px.scatter_mapbox with free CartoDB tiles (no token needed)
+    fig = px.scatter_mapbox(
+        df,
+        lat="Latitude",
+        lon="Longitude",
+        size=sizes,
+        color=cluster_colors,
+        color_discrete_sequence=None,
+        hover_data={
+            "County": True,
+            "Region": True,
+            "Cluster_Label": True,
+            metric: True,
+            "Poverty_Rate": True,
+            "Unemployment_Rate": True,
+            "Mobile_Penetration": True,
+            "Electricity_Access": True,
+            "HDI_Score": True,
+            "Population_2019": True,
+        },
+        hover_name="County",
+        size_max=45,
+        opacity=0.85,
+        zoom=5.5,
+        center=dict(lat=0.0236, lon=37.9062),
+        mapbox_style=map_style,
+    )
+
+    fig.update_traces(
+        marker=dict(sizemode="diameter", sizemin=8, sizeref=2. * max(sizes) / (45. ** 2)),
+        hovertemplate="%{hovertext}<extra></extra>",
+        hovertext=hover_text,
+    )
 
     fig.update_layout(
         mapbox=dict(

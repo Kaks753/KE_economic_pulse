@@ -12,6 +12,13 @@ from sklearn.metrics import r2_score, mean_absolute_error
 from src.models.clustering import CountyClustering
 from src.models.forecasting import HoltWintersForecaster, ARIMAForecaster
 from src.models.regression import train_poverty_model, train_youth_model
+from src.models.validation import (
+    backtest_regressor,
+    backtest_forecaster,
+    regression_metrics,
+    forecasting_metrics,
+)
+from src.models.registry import get_registry, ModelRegistry
 
 CLUSTER_NAMES = {
     0: "\U0001f33f Emerging (Low Poverty)",
@@ -162,3 +169,135 @@ def compute_regional_stats(county_df: pd.DataFrame) -> pd.DataFrame:
         .round(2)
         .reset_index()
     )
+
+
+def backtest_poverty_model(mm_df: pd.DataFrame, n_splits: int = 5) -> dict:
+    """
+    Backtest the poverty prediction model with time series cross-validation.
+
+    Returns:
+        Dict with aggregated metrics and fold details
+    """
+    from src.models.regression import train_poverty_model
+
+    result = train_poverty_model(mm_df)
+    model = result.get("best_model")
+    if model is None:
+        # Recreate best model
+        from sklearn.ensemble import GradientBoostingRegressor
+        model = GradientBoostingRegressor(
+            n_estimators=200, learning_rate=0.05, max_depth=3, random_state=42
+        )
+
+    features = result["features"]
+    df = mm_df.dropna().copy()
+    X = df[features]
+    y = df["Poverty_Rate_National"]
+
+    bt_result = backtest_regressor(model, X, y, n_splits=n_splits)
+
+    return {
+        "model_name": "GradientBoostingRegressor",
+        "n_folds": bt_result.n_folds,
+        "metrics_mean": bt_result.metrics_mean,
+        "metrics_std": bt_result.metrics_std,
+        "fold_results": [
+            {
+                "fold": fr.fold,
+                "train_period": f"{fr.train_start}-{fr.train_end}",
+                "test_period": f"{fr.test_start}-{fr.test_end}",
+                "metrics": fr.metrics,
+            }
+            for fr in bt_result.fold_results
+        ],
+    }
+
+
+def backtest_gdp_forecaster(macro_df: pd.DataFrame, n_splits: int = 5) -> dict:
+    """
+    Backtest GDP forecasting models (Holt-Winters + ARIMA).
+
+    Returns:
+        Dict with comparison of both models
+    """
+    from src.models.forecasting import HoltWintersForecaster, ARIMAForecaster
+
+    series = macro_df.set_index("Year")["GDP Growth (%)"].dropna()
+
+    hw_result = backtest_forecaster(
+        HoltWintersForecaster, series, n_splits=n_splits, forecast_horizon=1
+    )
+    arima_result = backtest_forecaster(
+        ARIMAForecaster, series, n_splits=n_splits, forecast_horizon=1
+    )
+
+    return {
+        "holt_winters": {
+            "model": "HoltWintersForecaster",
+            "n_folds": hw_result.n_folds,
+            "metrics_mean": hw_result.metrics_mean,
+            "metrics_std": hw_result.metrics_std,
+        },
+        "arima": {
+            "model": "ARIMAForecaster",
+            "n_folds": arima_result.n_folds,
+            "metrics_mean": arima_result.metrics_mean,
+            "metrics_std": arima_result.metrics_std,
+        },
+    }
+
+
+def register_trained_models(data: dict) -> dict:
+    """
+    Register all trained models to the model registry.
+
+    Args:
+        data: Output from get_all_data()
+
+    Returns:
+        Dict of registered model metadata
+    """
+    registry = get_registry()
+    registered = {}
+
+    # Poverty model
+    mm_df = data["mobile_money"]
+    poverty_result = train_poverty_model(mm_df)
+    if poverty_result.get("best_model"):
+        meta = registry.register(
+            model=poverty_result["best_model"],
+            name="poverty_gbm",
+            task="regression",
+            target="Poverty_Rate_National",
+            features=poverty_result["features"],
+            params={"n_estimators": 200, "learning_rate": 0.05, "max_depth": 3},
+            metrics={"r2": poverty_result["best_r2"]},
+            X_train=mm_df.dropna()[poverty_result["features"]],
+            y_train=mm_df.dropna()["Poverty_Rate_National"],
+            description="GBM predicting national poverty from mobile money indicators",
+        )
+        registered["poverty_gbm"] = meta.to_dict()
+
+    # Youth unemployment model
+    yu_df = data["youth_unemp"]
+    features = ["GDP_Growth", "University_Enrollment_K", "FDI_Inflows_B_USD", "Internet_Users_Pct", "Inflation_Rate"]
+    target = "Youth_Unemployment_Pct"
+    df = yu_df.dropna().copy()
+    model = GradientBoostingRegressor(n_estimators=200, learning_rate=0.05, max_depth=3, random_state=42)
+    model.fit(df[features], df[target])
+
+    meta = registry.register(
+        model=model,
+        name="youth_unemployment_gbm",
+        task="regression",
+        target=target,
+        features=features,
+        params={"n_estimators": 200, "learning_rate": 0.05, "max_depth": 3},
+        metrics={"r2": float(r2_score(df[target], model.predict(df[features])))},
+        X_train=df[features],
+        y_train=df[target],
+        description="GBM predicting youth unemployment from macro factors",
+    )
+    registered["youth_unemployment_gbm"] = meta.to_dict()
+
+    return registered

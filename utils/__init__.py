@@ -35,6 +35,9 @@ from .ml_models import (
     simulate_scenario,
     compute_regional_stats,
     CLUSTER_NAMES,
+    backtest_poverty_model,
+    backtest_gdp_forecaster,
+    register_trained_models,
 )
 
 from .report_generator import (
@@ -83,6 +86,9 @@ __all__ = [
     "simulate_scenario",
     "compute_regional_stats",
     "CLUSTER_NAMES",
+    "backtest_poverty_model",
+    "backtest_gdp_forecaster",
+    "register_trained_models",
     # Report generator
     "generate_executive_summary",
     "generate_html_summary",

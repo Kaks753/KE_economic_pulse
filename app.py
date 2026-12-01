@@ -4,7 +4,7 @@ Kenya Economic Pulse — Main Streamlit Application
 Author: Stephen Muema | Data Scientist & ML Engineer
 Portfolio: https://muemastephenportfolio.netlify.app/
 GitHub:    https://github.com/Kaks753/KE_economic_pulse
-Version:   2.3.0  |  April 2026
+Version:   2.4.0  |  December 2026
 """
 
 import streamlit as st
@@ -18,7 +18,8 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from utils.chart_config import PLOTLY_CONFIG, responsive_columns, kpi_card, dark_layout
+from utils.chart_config import PLOTLY_CONFIG, responsive_columns, kpi_card, dark_layout, inject_theme_css
+from src.design.tokens import get_tokens, ThemeMode
 
 # ── Page config (MUST be first Streamlit call) ──────────────────────
 st.set_page_config(
@@ -37,74 +38,106 @@ st.set_page_config(
 if "theme" not in st.session_state:
     st.session_state["theme"] = "dark"
 
-theme = st.session_state["theme"]
+theme: ThemeMode = st.session_state["theme"]
 is_dark = theme == "dark"
 
-BG_COLOR = "#0E1117" if is_dark else "#F5F5F5"
-CARD_BG = "#1C2833" if is_dark else "#FFFFFF"
-TEXT_COLOR = "#ECF0F1" if is_dark else "#1C2833"
-MUTED_TEXT = "#AAB7B8" if is_dark else "#566573"
-GRID_COLOR = "#2C3E50" if is_dark else "#D5D8DC"
-SIDEBAR_BG = "linear-gradient(180deg, #0D1B2A 0%, #1B2838 100%)" if is_dark else "linear-gradient(180deg, #EBF5FB 0%, #D6EAF8 100%)"
-BORDER_COLOR = "#2C3E50" if is_dark else "#D5D8DC"
+# Inject design token CSS variables
+st.markdown(inject_theme_css(theme), unsafe_allow_html=True)
 
-# ── Global CSS styles ────────────────────────────────────────────────
+# ── Global CSS styles (using CSS variables from design tokens) ────────
 st.markdown(f"""
 <style>
-    :root {{
-        --bg: {BG_COLOR};
-        --card: {CARD_BG};
-        --text: {TEXT_COLOR};
-        --muted: {MUTED_TEXT};
-        --grid: {GRID_COLOR};
-        --sidebar-bg: {SIDEBAR_BG};
-        --border: {BORDER_COLOR};
-    }}
-    .stApp {{ background-color: var(--bg); }}
+    .stApp {{ background-color: var(--color-bg_primary); }}
 
     [data-testid="stSidebar"] {{
-        background: var(--sidebar-bg);
-        border-right: 1px solid var(--border);
+        background: linear-gradient(180deg, var(--color-bg_secondary) 0%, var(--color-bg_card) 100%);
+        border-right: 1px solid var(--color-border_default);
     }}
-    [data-testid="stSidebar"] * {{ color: {"#ECF0F1" if is_dark else "#1C2833"} !important; }}
+    [data-testid="stSidebar"] * {{ color: var(--color-text_primary) !important; }}
 
     [data-testid="stMetric"] {{
-        background: var(--card);
-        border-radius: 10px;
-        padding: 12px 16px;
-        border: 1px solid var(--border);
+        background: var(--color-bg_card);
+        border-radius: var(--radius-lg);
+        padding: var(--space-md) var(--space-lg);
+        border: 1px solid var(--color-border_default);
+        box-shadow: var(--shadow-sm);
     }}
-    [data-testid="stMetricLabel"] {{ color: var(--muted) !important; font-size: .85rem; }}
-    [data-testid="stMetricValue"] {{ color: var(--text) !important; }}
+    [data-testid="stMetricLabel"] {{
+        color: var(--color-text_muted) !important;
+        font-size: var(--text-xs) !important;
+        font-weight: var(--font-weight_medium) !important;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }}
+    [data-testid="stMetricValue"] {{
+        color: var(--color-text_primary) !important;
+        font-size: var(--text-xl) !important;
+        font-weight: var(--font-weight_bold) !important;
+    }}
 
-    .streamlit-expanderHeader {{ color: #AED6F1 !important; }}
+    .streamlit-expanderHeader {{ color: var(--color-info) !important; }}
 
-    .stTabs [data-baseweb="tab-list"]  {{ background: var(--card); border-radius: 10px; padding: 4px; }}
-    .stTabs [data-baseweb="tab"]       {{ color: var(--muted) !important; border-radius: 8px; padding: 8px 16px; }}
-    .stTabs [aria-selected="true"]     {{ background: #2980B9 !important; color: white !important; }}
+    .stTabs [data-baseweb="tab-list"]  {{
+        background: var(--color-bg_card);
+        border-radius: var(--radius-lg);
+        padding: var(--space-xs);
+        border: 1px solid var(--color-border_subtle);
+    }}
+    .stTabs [data-baseweb="tab"] {{
+        color: var(--color-text_muted) !important;
+        border-radius: var(--radius-md);
+        padding: var(--space-sm) var(--space-md);
+        font-weight: var(--font-weight_medium);
+    }}
+    .stTabs [aria-selected="true"] {{
+        background: var(--color-info) !important;
+        color: var(--color-text_inverse) !important;
+    }}
 
     .stDownloadButton button {{
-        background: #2980B9 !important;
-        color: white !important;
-        border-radius: 8px !important;
+        background: var(--color-info) !important;
+        color: var(--color-text_inverse) !important;
+        border-radius: var(--radius-md) !important;
         border: none !important;
+        font-weight: var(--font-weight_medium);
+        transition: background var(--transition-fast);
+    }}
+    .stDownloadButton button:hover {{
+        background: var(--color-primary-1) !important;
     }}
 
     ::-webkit-scrollbar        {{ width: 6px; }}
-    ::-webkit-scrollbar-track  {{ background: var(--bg); }}
-    ::-webkit-scrollbar-thumb  {{ background: #2C3E50; border-radius: 3px; }}
+    ::-webkit-scrollbar-track  {{ background: var(--color-bg_primary); }}
+    ::-webkit-scrollbar-thumb  {{ background: var(--color-border_default); border-radius: 3px; }}
 
     [data-testid="stSidebarNav"] {{ background: transparent; }}
     [data-testid="stSidebarNav"]::before {{
         content: "Kenya Economic Pulse";
         display: block;
-        font-size: 1.5rem;
+        font-size: var(--text-xl);
+        font-weight: var(--font-weight_bold);
         text-align: center;
-        padding: 1rem 0 0.5rem 0;
+        padding: var(--space-lg) 0 var(--space-md) 0;
+        color: var(--color-text_primary);
     }}
 
     @media (max-width: 768px) {{
         [data-testid="column"] {{ min-width: 100% !important; }}
+    }}
+
+    /* Focus visible for accessibility */
+    *:focus-visible {{
+        outline: none !important;
+        box-shadow: var(--shadow-focus) !important;
+        border-radius: var(--radius-sm) !important;
+    }}
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {{
+        *, *::before, *::after {{
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }}
     }}
 </style>
 """, unsafe_allow_html=True)
@@ -113,7 +146,7 @@ st.markdown(f"""
 with st.sidebar:
     st.markdown("### \U0001f3a8 Appearance")
     light_mode = st.toggle("Light Mode", value=not is_dark, key="theme_toggle")
-    new_theme = "light" if light_mode else "dark"
+    new_theme: ThemeMode = "light" if light_mode else "dark"
     if new_theme != st.session_state["theme"]:
         st.session_state["theme"] = new_theme
         st.rerun()
@@ -189,7 +222,7 @@ def render_overview():
     ]
     kpi_cols = responsive_columns(len(kpi_data))
     for i, (lbl, val, color) in enumerate(kpi_data):
-        kpi_card(kpi_cols[i], lbl, val, color)
+        kpi_card(kpi_cols[i], lbl, val, color, is_dark=is_dark)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
@@ -214,13 +247,13 @@ def render_overview():
             line=dict(color="#E74C3C", width=2.5), marker=dict(size=6)
         ), secondary_y=True)
         fig.update_layout(
-            **dark_layout(height=340, margin={"l": 10, "r": 10, "t": 30, "b": 20})
+            **dark_layout(height=340, margin={"l": 10, "r": 10, "t": 30, "b": 20}, is_dark=is_dark)
         )
         fig.update_layout(
-            legend=dict(bgcolor="#1C2833", font=dict(color="white"), x=0, y=1.1, orientation="h"),
+            legend=dict(bgcolor="var(--color-bg_card)", font=dict(color="var(--color-text_primary)"), x=0, y=1.1, orientation="h"),
         )
-        fig.update_yaxes(gridcolor="#2C3E50", secondary_y=False, title_text="GDP Growth (%)")
-        fig.update_yaxes(gridcolor="#2C3E50", secondary_y=True, title_text="Poverty (%)")
+        fig.update_yaxes(gridcolor="var(--color-border_default)", secondary_y=False, title_text="GDP Growth (%)")
+        fig.update_yaxes(gridcolor="var(--color-border_default)", secondary_y=True, title_text="Poverty (%)")
         st.plotly_chart(fig, use_container_width=True, config=PLOTLY_CONFIG)
 
     with col_right:
@@ -238,8 +271,8 @@ def render_overview():
             line=dict(color="#27AE60", width=2, dash="dot"),
             name="M-Pesa Users (×2 scaled)"
         ))
-        fig2.update_layout(**dark_layout(height=340, margin={"l": 10, "r": 10, "t": 30, "b": 20}))
-        fig2.update_layout(legend=dict(bgcolor="#1C2833", font=dict(color="white"), x=0, y=1.1, orientation="h"))
+        fig2.update_layout(**dark_layout(height=340, margin={"l": 10, "r": 10, "t": 30, "b": 20}, is_dark=is_dark))
+        fig2.update_layout(legend=dict(bgcolor="var(--color-bg_card)", font=dict(color="var(--color-text_primary)"), x=0, y=1.1, orientation="h"))
         st.plotly_chart(fig2, use_container_width=True, config=PLOTLY_CONFIG)
 
     # County snapshot
@@ -256,8 +289,8 @@ def render_overview():
         barmode="group",
         labels={"Poverty_Rate": "Poverty Rate (%)"},
     )
-    fig_snap.update_layout(**dark_layout(height=360, margin={"l": 10, "r": 10, "t": 20, "b": 10}))
-    fig_snap.update_layout(xaxis=dict(gridcolor="#2C3E50", tickangle=-30), legend=dict(bgcolor="#1C2833", font=dict(color="white")))
+    fig_snap.update_layout(**dark_layout(height=360, margin={"l": 10, "r": 10, "t": 20, "b": 10}, is_dark=is_dark))
+    fig_snap.update_layout(xaxis=dict(gridcolor="var(--color-border_default)", tickangle=-30), legend=dict(bgcolor="var(--color-bg_card)", font=dict(color="var(--color-text_primary)")))
     st.plotly_chart(fig_snap, use_container_width=True, config=PLOTLY_CONFIG)
 
     # Youth unemployment trend
@@ -277,8 +310,8 @@ def render_overview():
         annotation_text="🌍 Global avg: 13.6%",
         annotation_font_color="#27AE60"
     )
-    fig_yu.update_layout(**dark_layout(height=300, ytitle="Youth Unemployment (%)", margin={"l": 10, "r": 10, "t": 20, "b": 20}))
-    fig_yu.update_layout(legend=dict(bgcolor="#1C2833", font=dict(color="white")))
+    fig_yu.update_layout(**dark_layout(height=300, ytitle="Youth Unemployment (%)", margin={"l": 10, "r": 10, "t": 20, "b": 20}, is_dark=is_dark))
+    fig_yu.update_layout(legend=dict(bgcolor="var(--color-bg_card)", font=dict(color="var(--color-text_primary)")))
     st.plotly_chart(fig_yu, use_container_width=True, config=PLOTLY_CONFIG)
 
     # Report download

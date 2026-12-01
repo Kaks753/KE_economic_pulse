@@ -34,7 +34,7 @@ METRIC_CONFIG = {
 
 
 def create_scatter_mapbox(df: pd.DataFrame, metric: str, cfg: dict, is_dark: bool = True) -> go.Figure:
-    """Create an interactive Plotly scatter mapbox using px.scatter_mapbox (free CartoDB tiles)."""
+    """Create an interactive Plotly scatter geo map using go.Scattergeo (no Mapbox token needed)."""
     tokens = dark_layout(is_dark=is_dark)
     bg_color = tokens["plot_bgcolor"]
     text_color = tokens["font"]["color"]
@@ -66,48 +66,43 @@ def create_scatter_mapbox(df: pd.DataFrame, metric: str, cfg: dict, is_dark: boo
             f"👥 Population: <b>{row['Population_2019']:,}</b>"
         )
 
-    map_style = "carto-darkmatter" if is_dark else "carto-positron"
+    # Use go.Scattergeo — works without any Mapbox token
+    fig = go.Figure(go.Scattergeo(
+        lat=df["Latitude"],
+        lon=df["Longitude"],
+        mode="markers",
+        marker=dict(
+            size=sizes,
+            color=cluster_colors.tolist(),
+            opacity=0.85,
+            sizemode="diameter",
+            sizemin=8,
+            line=dict(width=1, color="white"),
+        ),
+        text=hover_text,
+        hoverinfo="text",
+        name=cfg["label"],
+    ))
 
-    # Use px.scatter_mapbox with free CartoDB tiles (no token needed)
-    fig = px.scatter_mapbox(
-        df,
-        lat="Latitude",
-        lon="Longitude",
-        size=sizes,
-        color=cluster_colors,
-        color_discrete_sequence=None,
-        hover_data={
-            "County": True,
-            "Region": True,
-            "Cluster_Label": True,
-            metric: True,
-            "Poverty_Rate": True,
-            "Unemployment_Rate": True,
-            "Mobile_Penetration": True,
-            "Electricity_Access": True,
-            "HDI_Score": True,
-            "Population_2019": True,
-        },
-        hover_name="County",
-        size_max=45,
-        opacity=0.85,
-        zoom=5.5,
+    # Geo scope focused on Kenya/East Africa
+    fig.update_geos(
+        scope="africa",
+        projection_type="natural earth",
         center=dict(lat=0.0236, lon=37.9062),
-        mapbox_style=map_style,
-    )
-
-    fig.update_traces(
-        marker=dict(sizemode="diameter", sizemin=8, sizeref=2. * max(sizes) / (45. ** 2)),
-        hovertemplate="%{hovertext}<extra></extra>",
-        hovertext=hover_text,
+        lataxis=dict(range=[-5, 6]),
+        lonaxis=dict(range=[33, 42]),
+        showland=True,
+        landcolor="var(--color-bg_card)",
+        showcountries=True,
+        countrycolor=grid_color,
+        showocean=True,
+        oceancolor=bg_color,
+        showlakes=True,
+        lakecolor=bg_color,
+        showrivers=False,
     )
 
     fig.update_layout(
-        mapbox=dict(
-            style=map_style,
-            center=dict(lat=0.0236, lon=37.9062),
-            zoom=5.5,
-        ),
         plot_bgcolor=bg_color,
         paper_bgcolor=bg_color,
         font=dict(color=text_color),

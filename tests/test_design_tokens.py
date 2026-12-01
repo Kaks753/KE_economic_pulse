@@ -110,13 +110,13 @@ class TestDesignTokens:
         assert light.colors.bg_primary == "#F8FAFC"
 
     def test_inject_theme_css_returns_style_tag(self):
-        """inject_theme_css should return <style> block."""
+        """inject_theme_css should return <style> block with theme-specific CSS."""
         css = inject_theme_css("dark")
         assert css.startswith("<style>")
         assert css.endswith("</style>")
         assert "--color-bg_primary:" in css
-        assert "--space-md:" in css
-        assert "--font-family:" in css
+        assert "[data-theme=\"dark\"]" in css
+        assert "[data-theme=\"light\"]" in css
 
     def test_to_css_variables_generates_all(self):
         """to_css_variables should generate all token categories."""

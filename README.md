@@ -7,7 +7,7 @@
 
 > **End-to-end data science portfolio** — 10-page interactive dashboard exploring Kenya's economy using real data + machine learning.
 
-**Author:** [Stephen Muema](https://muemastephenportfolio.netlify.app/) | Data Scientist & ML Engineer | Nairobi, Kenya 🇰🇪
+**Author:** [Stephen Muema](https://vercel-portfolio-delta.vercel.app/) | Data Scientist & ML Engineer | Nairobi, Kenya 🇰🇪
 
 ---
 

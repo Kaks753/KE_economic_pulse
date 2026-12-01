@@ -42,7 +42,7 @@ def render(data: dict):
             <p style='color:var(--color-info); font-size:.9rem; margin:.2rem 0'>Data Scientist & ML Engineer</p>
             <p style='color:var(--color-text-muted); font-size:.85rem; margin:.2rem 0'>📍 Nairobi, Kenya 🇰🇪</p>
             <hr style='border-color:var(--color-border_default); margin:.8rem 0'>
-            <a href='https://muemastephenportfolio.netlify.app/' target='_blank'
+            <a href='https://vercel-portfolio-delta.vercel.app/' target='_blank'
                style='color:var(--color-info); text-decoration:none; font-size:.85rem;'>🌐 Portfolio</a><br><br>
             <a href='https://github.com/Kaks753/KE_economic_pulse' target='_blank'
                style='color:var(--color-text-muted); text-decoration:none; font-size:.85rem;'>🐙 GitHub</a><br><br>
@@ -199,7 +199,7 @@ def render(data: dict):
                 border-top:1px solid #2C3E50;'>
         <p style='margin:0; font-size:.85rem;'>
             Built by
-            <a href='https://muemastephenportfolio.netlify.app/' target='_blank'
+            <a href='https://vercel-portfolio-delta.vercel.app/' target='_blank'
                style='color:#3498DB; text-decoration:none;'>Stephen Muema</a>
             · Data Scientist & ML Engineer · Nairobi, Kenya 🇰🇪
         </p>

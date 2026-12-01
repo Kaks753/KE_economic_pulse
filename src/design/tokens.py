@@ -258,9 +258,181 @@ def get_tokens(mode: ThemeMode = "dark") -> DesignTokens:
 
 
 def inject_theme_css(mode: ThemeMode = "dark") -> str:
-    """Generate <style> block with CSS variables for current theme."""
-    tokens = get_tokens(mode)
-    return f"<style>{tokens.to_css_variables()}</style>"
+    """Generate <style> block with CSS variables for BOTH themes.
+    Uses [data-theme] attribute selectors so Streamlit's theme toggle works without reload.
+    """
+    dark = DARK_TOKENS
+    light = LIGHT_TOKENS
+    
+    css = """
+    <style>
+    /* Theme-specific CSS variables - applied via [data-theme] attribute */
+    [data-theme="dark"] {
+        --color-bg_primary: #0E1117;
+        --color-bg_secondary: #161A22;
+        --color-bg_card: #1C2833;
+        --color-bg_hover: #243040;
+        --color-text_primary: #FFFFFF;
+        --color-text_secondary: #D0D5DD;
+        --color-text_muted: #98A2B3;
+        --color-text_inverse: #0E1117;
+        --color-border_subtle: #1E293B;
+        --color-border_default: #2C3E50;
+        --color-border_strong: #3D4A5C;
+        --color-success: #1E8449;
+        --color-warning: #F39C12;
+        --color-danger: #E74C3C;
+        --color-info: #2E86C1;
+        --color-accent: #8E44AD;
+    }
+    
+    [data-theme="light"] {
+        --color-bg_primary: #F8FAFC;
+        --color-bg_secondary: #FFFFFF;
+        --color-bg_card: #FFFFFF;
+        --color-bg_hover: #F1F5F9;
+        --color-text_primary: #0F172A;
+        --color-text_secondary: #334155;
+        --color-text_muted: #64748B;
+        --color-text_inverse: #FFFFFF;
+        --color-border_subtle: #E2E8F0;
+        --color-border_default: #CBD5E1;
+        --color-border_strong: #94A3B8;
+        --color-success: #1E8449;
+        --color-warning: #F39C12;
+        --color-danger: #E74C3C;
+        --color-info: #2E86C1;
+        --color-accent: #8E44AD;
+    }
+    
+    /* Base Streamlit component styles - adapt to both themes */
+    .stApp { background-color: var(--color-bg_primary); }
+    
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, var(--color-bg_secondary) 0%, var(--color-bg_card) 100%);
+        border-right: 1px solid var(--color-border_default);
+    }
+    [data-testid="stSidebar"] * { color: var(--color-text_primary) !important; }
+    
+    [data-testid="stMetric"] {
+        background: var(--color-bg_card);
+        border-radius: var(--radius-lg);
+        padding: var(--space-md) var(--space-lg);
+        border: 1px solid var(--color-border_default);
+        box-shadow: var(--shadow-sm);
+    }
+    [data-testid="stMetricLabel"] {
+        color: var(--color-text_muted) !important;
+        font-size: var(--text-xs) !important;
+        font-weight: var(--font-weight_medium) !important;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    [data-testid="stMetricValue"] {
+        color: var(--color-text_primary) !important;
+        font-size: var(--text-xl) !important;
+        font-weight: var(--font-weight_bold) !important;
+    }
+    
+    .streamlit-expanderHeader { color: var(--color-info) !important; }
+    
+    .stTabs [data-baseweb="tab-list"] {
+        background: var(--color-bg_card);
+        border-radius: var(--radius-lg);
+        padding: var(--space-xs);
+        border: 1px solid var(--color-border_subtle);
+    }
+    .stTabs [data-baseweb="tab"] {
+        color: var(--color-text_muted) !important;
+        border-radius: var(--radius-md);
+        padding: var(--space-sm) var(--space-md);
+        font-weight: var(--font-weight_medium);
+    }
+    .stTabs [aria-selected="true"] {
+        background: var(--color-info) !important;
+        color: var(--color-text_inverse) !important;
+    }
+    
+    .stDownloadButton button {
+        background: var(--color-info) !important;
+        color: var(--color-text_inverse) !important;
+        border-radius: var(--radius-md) !important;
+        border: none !important;
+        font-weight: var(--font-weight_medium);
+        transition: background var(--transition-fast);
+    }
+    .stDownloadButton button:hover {
+        background: var(--color-primary-1) !important;
+    }
+    
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--color-bg_primary); }
+    ::-webkit-scrollbar-thumb { background: var(--color-border_default); border-radius: 3px; }
+    
+    [data-testid="stSidebarNav"] { background: transparent; }
+    [data-testid="stSidebarNav"]::before {
+        content: "Kenya Economic Pulse";
+        display: block;
+        font-size: var(--text-xl);
+        font-weight: var(--font-weight_bold);
+        text-align: center;
+        padding: var(--space-lg) 0 var(--space-md) 0;
+        color: var(--color-text_primary);
+    }
+    
+    @media (max-width: 768px) {
+        [data-testid="column"] { min-width: 100% !important; }
+    }
+    
+    /* Focus visible for accessibility */
+    *:focus-visible {
+        outline: none !important;
+        box-shadow: var(--shadow-focus) !important;
+        border-radius: var(--radius-sm) !important;
+    }
+    
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+    
+    /* Form/input styling for light mode */
+    [data-theme="light"] .stTextInput > div > div > input,
+    [data-theme="light"] .stTextArea textarea,
+    [data-theme="light"] .stSelectbox > div > div,
+    [data-theme="light"] .stNumberInput input {
+        background-color: #FFFFFF;
+        border-color: var(--color-border_default);
+        color: var(--color-text_primary);
+    }
+    
+    [data-theme="dark"] .stTextInput > div > div > input,
+    [data-theme="dark"] .stTextArea textarea,
+    [data-theme="dark"] .stSelectbox > div > div,
+    [data-theme="dark"] .stNumberInput input {
+        background-color: var(--color-bg_card);
+        border-color: var(--color-border_default);
+        color: var(--color-text_primary);
+    }
+    
+    /* Button styling for both themes */
+    .stButton > button {
+        background-color: var(--color-info);
+        color: var(--color-text_inverse);
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: var(--font-weight_medium);
+        transition: background var(--transition-fast);
+    }
+    .stButton > button:hover {
+        background: var(--color-primary-1);
+    }
+    </style>
+    """
+    return css.strip()
 
 
 # Semantic color mappings for chart configs

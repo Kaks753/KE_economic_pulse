@@ -2,7 +2,7 @@
 Kenya Economic Pulse — Main Streamlit Application
 10-page interactive data science dashboard for Kenya economic analysis.
 Author: Stephen Muema | Data Scientist & ML Engineer
-Portfolio: https://muemastephenportfolio.netlify.app/
+Portfolio: https://vercel-portfolio-delta.vercel.app/
 GitHub:    https://github.com/Kaks753/KE_economic_pulse
 Version:   2.4.0  |  December 2026
 """

@@ -177,8 +177,12 @@ def _sparkline(values, width, height, line_color, area_color=None, dot=True):
         y = (v - vmin) / rng * (height - 4) + 2
         pts.append((x, y))
     if area_color is not None:
-        poly = pts + [(width - 1, 0), (1, 0)]
-        d.add(Polygon(poly, fillColor=area_color, strokeColor=None))
+        # Polygon expects flat coordinates [x1, y1, x2, y2, ...], not [(x1, y1), ...]
+        flat_pts = []
+        for x, y in pts:
+            flat_pts.extend([x, y])
+        flat_pts.extend([width - 1, 0, 1, 0])
+        d.add(Polygon(flat_pts, fillColor=area_color, strokeColor=None))
     for i in range(len(pts) - 1):
         d.add(Line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1],
                    strokeColor=line_color, strokeWidth=1.3))
@@ -729,7 +733,7 @@ def generate_executive_summary(data: dict) -> bytes:
     story.append(HRFlowable(width="100%", thickness=0.5, color=RULE_COLOR, spaceAfter=6))
     story.append(Paragraph(
         "<b>Kenya Economic Pulse</b>  ·  Stephen Muema, Data Scientist & ML Engineer  ·  "
-        "muemastephenportfolio.netlify.app  ·  musyokas753@gmail.com",
+        "vercel-portfolio-delta.vercel.app  ·  musyokas753@gmail.com",
         footer_s))
     story.append(Spacer(1, 0.08 * cm))
     story.append(Paragraph(
@@ -1196,7 +1200,7 @@ def generate_html_summary(data: dict) -> str:
   <!-- FOOTER -->
   <div class='footer'>
     <b>Kenya Economic Pulse</b> &nbsp;·&nbsp; Stephen Muema, Data Scientist &amp; ML Engineer
-    &nbsp;·&nbsp; <a href='https://muemastephenportfolio.netlify.app/'>muemastephenportfolio.netlify.app</a>
+    &nbsp;·&nbsp; <a href='https://vercel-portfolio-delta.vercel.app/'>vercel-portfolio-delta.vercel.app</a>
     &nbsp;·&nbsp; musyokas753@gmail.com<br>
     Data: World Bank Open API &nbsp;·&nbsp; KNBS 2019 Census &nbsp;·&nbsp; CBK Annual Reports
     &nbsp;·&nbsp; ILO Labour Statistics &nbsp;·&nbsp; FinAccess 2021 &nbsp;·&nbsp; KIHBS 2021

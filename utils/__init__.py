@@ -14,7 +14,7 @@ from .chart_config import (
     get_status_color,
 )
 
-from .data_fetcher import (
+from src.data.fetcher import (
     get_all_data,
     fetch_world_bank_data,
     load_county_data,
@@ -46,7 +46,7 @@ from .report_generator import (
     REPORTLAB_OK,
 )
 
-from .validator import (
+from src.data.validator import (
     validate_all_datasets,
     get_data_quality_report,
     MacroIndicators,

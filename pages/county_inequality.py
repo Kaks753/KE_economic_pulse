@@ -1,6 +1,7 @@
 """
 Page 2: County-Level Inequality Map
 Interactive Plotly scatter mapbox + clustering of Kenya counties by poverty & development metrics.
+Uses free CartoDB tiles (no Mapbox token required).
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from utils.ml_models import cluster_counties, compute_regional_stats
 from utils.chart_config import PLOTLY_CONFIG, dark_layout, get_categorical_colors, get_sequential_colors
+from src.design.tokens import get_tokens, inject_theme_css
 
 
 CLUSTER_COLORS = {
@@ -32,7 +34,7 @@ METRIC_CONFIG = {
 
 
 def create_scatter_mapbox(df: pd.DataFrame, metric: str, cfg: dict, is_dark: bool = True) -> go.Figure:
-    """Create an interactive Plotly scatter mapbox for Kenya counties."""
+    """Create an interactive Plotly scatter mapbox using px.scatter_mapbox (free CartoDB tiles)."""
     tokens = dark_layout(is_dark=is_dark)
     bg_color = tokens["plot_bgcolor"]
     text_color = tokens["font"]["color"]
@@ -64,32 +66,43 @@ def create_scatter_mapbox(df: pd.DataFrame, metric: str, cfg: dict, is_dark: boo
             f"👥 Population: <b>{row['Population_2019']:,}</b>"
         )
 
-    fig = go.Figure()
+    # Use px.scatter_mapbox with free CartoDB tiles (no token needed)
+    fig = px.scatter_mapbox(
+        df,
+        lat="Latitude",
+        lon="Longitude",
+        size=sizes,
+        color=cluster_colors,
+        color_discrete_map="identity",
+        hover_data={
+            "County": True,
+            "Region": True,
+            "Cluster_Label": True,
+            metric: True,
+            "Poverty_Rate": True,
+            "Unemployment_Rate": True,
+            "Mobile_Penetration": True,
+            "Electricity_Access": True,
+            "HDI_Score": True,
+            "Population_2019": True,
+        },
+        hover_name="County",
+        size_max=45,
+        opacity=0.85,
+        zoom=5.5,
+        center=dict(lat=0.0236, lon=37.9062),
+        mapbox_style="carto-darkmatter" if is_dark else "carto-positron",
+    )
 
-    fig.add_trace(go.Scattermapbox(
-        lat=df["Latitude"],
-        lon=df["Longitude"],
-        mode="markers",
-        marker=dict(
-            size=sizes,
-            color=cluster_colors,
-            opacity=0.85,
-            sizemode="diameter",
-            sizemin=8,
-        ),
-        text=hover_text,
-        hoverinfo="text",
-        name=cfg["label"],
-        customdata=df[["County", metric, "Cluster_Label", "Region"]].values,
-        hovertemplate="%{text}<extra></extra>",
-    ))
-
-    # Mapbox style
-    map_style = "carto-darkmatter" if is_dark else "carto-positron"
+    fig.update_traces(
+        marker=dict(sizemode="diameter", sizemin=8, sizeref=2. * max(sizes) / (45. ** 2)),
+        hovertemplate="%{hovertext}<extra></extra>",
+        hovertext=hover_text,
+    )
 
     fig.update_layout(
         mapbox=dict(
-            style=map_style,
+            style="carto-darkmatter" if is_dark else "carto-positron",
             center=dict(lat=0.0236, lon=37.9062),
             zoom=5.5,
         ),
@@ -147,24 +160,31 @@ def create_choropleth_style_bar(df: pd.DataFrame, metric: str, cfg: dict, is_dar
 
 
 def render(data: dict):
-    # Get theme from session state
-    is_dark = st.session_state.get("theme", "dark") == "dark"
+    # Inject theme CSS variables
+    theme = st.session_state.get("theme", "dark")
+    st.markdown(inject_theme_css(theme), unsafe_allow_html=True)
+    is_dark = theme == "dark"
+
+    # Get tokens for current theme
+    tokens = get_tokens(theme)
+    c = tokens.colors
 
     st.markdown(f"""
-    <div style='background: linear-gradient(135deg, #1A5276 0%, #154360 100%);
-                padding: .8rem 1.5rem; border-radius: 12px; margin-bottom: 1rem;'>
-        <h2 style='color:white; margin:0; font-size:1.4rem;'>🗺️ County Inequality & Opportunity Map</h2>
-        <p style='color:#AED6F1; margin:.2rem 0 0; font-size:.85rem;'>
+    <div style='
+        background: linear-gradient(135deg, var(--color-navy-dark) 0%, var(--color-navy) 50%, var(--color-navy-mid) 100%);
+        padding: .8rem 1.5rem; border-radius: 12px; margin-bottom: 1rem;'>
+        <h2 style='color:var(--color-text-inverse); margin:0; font-size:1.4rem;'>🗺️ County Inequality & Opportunity Map</h2>
+        <p style='color:var(--color-blue-light); margin:.2rem 0 0; font-size:.85rem;'>
             Kenya 47 Counties · KNBS 2019 Census · KMeans Clustering · Interactive Plotly Map
         </p>
     </div>
     """, unsafe_allow_html=True)
 
     with st.expander("ℹ️ Page Guide & Stakeholder Notes", expanded=False):
-        st.markdown("""
+        st.markdown(f"""
         **What this page shows:**
         Socioeconomic data for all 47 Kenya counties from the KNBS 2019 Census, visualised as:
-        - An **interactive Plotly scatter mapbox** with colour-coded county markers
+        - An **interactive Plotly scatter mapbox** with colour-coded county markers (uses free CartoDB tiles)
         - A **KMeans clustering** analysis grouping counties into 5 development tiers
         - **Ranked bar charts** and **scatter analysis** for cross-county comparisons
 
@@ -253,9 +273,9 @@ def render(data: dict):
     for i, (label, color) in enumerate(CLUSTER_COLORS.items()):
         count = len(county_df[county_df["Cluster_Label"] == label])
         legend_cols[i].markdown(f"""
-        <div style='background:var(--color-bg_card); border-left:4px solid {color};
+        <div style='background:var(--color-bg-card); border-left:4px solid {color};
                     padding:.6rem .8rem; border-radius:8px; text-align:center;'>
-            <div style='color:var(--color-text_primary); font-size:.85rem'>{label}</div>
+            <div style='color:var(--color-text-primary); font-size:.85rem'>{label}</div>
             <div style='color:{color}; font-weight:bold'>{count} counties</div>
         </div>
         """, unsafe_allow_html=True)

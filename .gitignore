@@ -23,3 +23,4 @@ notebooks/*.jpg
 notebooks/*.jpeg
 notebooks/*.svg
 notebooks/*.pdf
+models/registry/mlflow.db
